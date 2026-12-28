@@ -66,7 +66,9 @@ The site is then at http://localhost:4500.
 
 ## Put it online
 
-`out` is plain files and works on any host. Set `NEXT_PUBLIC_SITE_URL` before the build when the address is another one, and `NEXT_PUBLIC_AGENT_URL` when the back end is online. Keys belong in `agent/.env` or in the settings of the host, never in this repository.
+On Vercel, import the repository and deploy. `vercel.json` holds two services: the site on `/` and the back end on `/api/agent`. Without keys the back end stays quiet, the form opens WhatsApp or the mail app, and the robot answers from prepared texts. How to add the keys is in [agent/README.md](agent/README.md).
+
+On any other host, upload `out`, which is plain files. Set `NEXT_PUBLIC_SITE_URL` before the build when the address is another one. Keys belong in `agent/.env` or in the settings of the host, never in this repository.
 
 ## Licence
 
