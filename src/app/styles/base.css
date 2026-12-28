@@ -1,0 +1,355 @@
+/* The colours come from the portrait: the rust, cream and navy of the sweater, on a dark studio ground. */
+:root {
+  --ink: #0d1019;
+  --ink-2: #161b2a;
+  --navy: #1c2750;
+  --oat: #f1ebe2;
+  --oat-2: #ded5c7;
+  --orange: #ff6b2c;
+  --deep: #a83c0c;
+  --soft: #aab0c2;
+  --tint: #ff6b2c;
+  --side: clamp(1.15rem, 4.2vw, 4.5rem);
+  --settle: cubic-bezier(0.16, 1, 0.3, 1);
+  --travel: cubic-bezier(0.65, 0, 0.18, 1);
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+html {
+  background: var(--ink);
+  color: var(--oat);
+  font-family: var(--mona), system-ui, sans-serif;
+  font-size: clamp(16px, 0.35vw + 12.6px, 20px);
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+  scrollbar-color: #4a5270 var(--ink);
+}
+body {
+  overflow-x: clip;
+}
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+a {
+  color: inherit;
+}
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+h1,
+h2,
+h3 {
+  font-weight: 800;
+  font-stretch: 112%;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: 4px;
+}
+::selection {
+  background: var(--orange);
+  color: var(--ink);
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.skip {
+  position: fixed;
+  z-index: 90;
+  top: 0.6rem;
+  left: 0.6rem;
+  padding: 0.6rem 1rem;
+  background: var(--oat);
+  color: var(--ink);
+  transform: translateY(-200%);
+}
+.skip:focus {
+  transform: none;
+}
+.big {
+  font-size: clamp(2.1rem, 5.2vw, 5rem);
+  max-width: 17ch;
+}
+.lead {
+  font-size: clamp(1.1rem, 1.45vw, 1.45rem);
+  line-height: 1.42;
+  text-wrap: pretty;
+}
+/* Room for the tails of g and y inside the masks of the line reveal. */
+.ln-mask {
+  padding-bottom: 0.16em;
+  margin-bottom: -0.16em;
+}
+.soft {
+  color: var(--soft);
+}
+
+/* Buttons are keys: they have an edge, rise and tilt under the pointer, and go down when pressed. The second colour grows from where the pointer came in, and the label rolls. */
+.btn {
+  --bg: var(--orange);
+  --fg: var(--ink);
+  --bg2: var(--oat);
+  --fg2: var(--ink);
+  --edge: var(--deep);
+  --up: 0rem;
+  display: inline-block;
+  position: relative;
+  overflow: hidden;
+  padding: 0.82em 1.45em;
+  border-radius: 0.6rem;
+  background: var(--bg);
+  color: var(--fg);
+  box-shadow: 0 calc(0.3rem + var(--up)) 0 var(--edge);
+  font-weight: 700;
+  font-stretch: 106%;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transform: perspective(34rem) translateY(calc(0rem - var(--up))) rotateX(var(--rx, 0deg))
+    rotateY(var(--ry, 0deg));
+  transition:
+    transform 0.35s var(--settle),
+    box-shadow 0.35s var(--settle);
+}
+.btn-line {
+  --bg: #171c2c;
+  --fg: var(--oat);
+  --edge: #6d7288;
+}
+.btn-ink {
+  --bg: var(--ink);
+  --fg: var(--oat);
+  --bg2: var(--orange);
+  --edge: #3a2417;
+}
+.btn::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  background: var(--bg2);
+  clip-path: circle(0% at var(--x, 50%) var(--y, 100%));
+  transition: clip-path 0.6s var(--travel);
+}
+.btn > span {
+  position: relative;
+  display: block;
+  overflow: hidden;
+}
+.btn i {
+  display: block;
+  position: relative;
+  font-style: normal;
+  transition: transform 0.5s var(--travel);
+}
+.btn i[data-text]::after {
+  content: attr(data-text) / "";
+  position: absolute;
+  left: 0;
+  top: 100%;
+  color: var(--fg2);
+}
+@media (hover: hover) {
+  .btn:hover {
+    --up: 0.2rem;
+  }
+  .btn:hover::before {
+    clip-path: circle(150% at var(--x, 50%) var(--y, 100%));
+  }
+  .btn:hover i[data-text] {
+    transform: translateY(-100%);
+  }
+}
+.btn:focus-visible {
+  --up: 0.2rem;
+}
+.btn:active {
+  transform: perspective(34rem) translateY(0.26rem);
+  box-shadow: 0 0.04rem 0 var(--edge);
+  transition-duration: 0.08s;
+}
+.more {
+  display: inline-block;
+  font-weight: 700;
+  text-decoration: none;
+  padding-block: 0.4em;
+  background: linear-gradient(currentColor, currentColor) 0 calc(100% - 0.3em) / 100% 2px no-repeat;
+  transition: background-size 0.5s var(--travel);
+}
+@media (hover: hover) {
+  .more:hover {
+    background-size: 35% 2px;
+  }
+}
+/* The ring changes its height when its script starts. The browser must not move the page to make up for it, or a refresh lands in the wrong place. */
+html {
+  overflow-anchor: none;
+}
+/* Touch screens: one swipe goes to the next stop, also after a hard swipe. The wheel does it in lib/steps.ts. */
+.stops {
+  display: none;
+}
+@media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+  html:not(.no-stops) {
+    scroll-snap-type: y proximity;
+  }
+  :is(.is-deep, .is-3d) > .stops {
+    display: contents;
+  }
+  .stops i {
+    position: absolute;
+    left: 0;
+    width: 1px;
+    height: 100svh;
+    pointer-events: none;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+}
+/* The arrow: a blade cut like the A of the logo. It is a system cursor, so it never trails the hand. The corner marks around it are in Cursor.tsx. */
+@media (hover: hover) and (pointer: fine) {
+  :root {
+    --cur:
+      url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2232%22 height=%2232%22 viewBox=%220 0 32 32%22%3E%3Cpath d='M3 3 26.500 12.200 16.200 16.200 12.200 26.500z' transform='translate%281.6 2.4%29' fill='%230d1019' opacity='.45'/%3E%3Cpath d='M3 3 26.500 12.200 16.200 16.200 12.200 26.500z' fill='%23ff6b2c' stroke='%230d1019' stroke-width='4.400' stroke-linejoin='round'/%3E%3Cpath d='M3 3 26.500 12.200 16.200 16.200 12.200 26.500z' fill='%23ff6b2c' stroke='%23f1ebe2' stroke-width='1.900' stroke-linejoin='round'/%3E%3C/svg%3E")
+        3 3,
+      auto;
+    --cur-hot:
+      url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2232%22 height=%2232%22 viewBox=%220 0 32 32%22%3E%3Cpath d='M3 3 26.500 12.200 16.200 16.200 12.200 26.500z' fill='%230d1019' stroke='%230d1019' stroke-width='4.800' stroke-linejoin='round'/%3E%3Cpath d='M3 3 26.500 12.200 16.200 16.200 12.200 26.500z' fill='%23f1ebe2' stroke='%23ff6b2c' stroke-width='2.200' stroke-linejoin='round'/%3E%3Cpath d='M22 20l5 2.200M20 22l2.200 5' stroke='%230d1019' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M22 20l5 2.200M20 22l2.200 5' stroke='%23ff6b2c' stroke-width='2.400' stroke-linecap='round'/%3E%3C/svg%3E")
+        3 3,
+      pointer;
+    --cur-grab:
+      url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2232%22 height=%2232%22 viewBox=%220 0 32 32%22%3E%3Cpath d='M11 10 5 16l6 6M21 10l6 6-6 6' fill='none' stroke='%230d1019' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='16' r='4.600' fill='%230d1019'/%3E%3Cpath d='M11 10 5 16l6 6M21 10l6 6-6 6' fill='none' stroke='%23f1ebe2' stroke-width='3.200' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='16' r='2.800' fill='%23ff6b2c'/%3E%3C/svg%3E")
+        16 16,
+      grab;
+    --cur-hold:
+      url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2232%22 height=%2232%22 viewBox=%220 0 32 32%22%3E%3Cpath d='M14 10 8 16l6 6M18 10l6 6-6 6' fill='none' stroke='%230d1019' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='16' r='4.600' fill='%230d1019'/%3E%3Cpath d='M14 10 8 16l6 6M18 10l6 6-6 6' fill='none' stroke='%23f1ebe2' stroke-width='3.200' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='16' r='2.800' fill='%23ff6b2c'/%3E%3C/svg%3E")
+        16 16,
+      grabbing;
+  }
+  html {
+    cursor: var(--cur);
+  }
+  a,
+  button,
+  summary,
+  [data-cur="pointer"] {
+    cursor: var(--cur-hot) !important;
+  }
+  .pull-tag,
+  [data-cur="grab"],
+  [data-robot] {
+    cursor: var(--cur-grab) !important;
+  }
+  .pull-tag:active,
+  [data-cur="grabbing"],
+  [data-robot]:active {
+    cursor: var(--cur-hold) !important;
+  }
+  input,
+  textarea {
+    cursor: text;
+  }
+}
+.aim {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.aim.is-on {
+  opacity: 1;
+}
+.aim.is-off {
+  opacity: 0;
+}
+.aim i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 11px;
+  height: 11px;
+  border: solid var(--tint);
+  border-width: 2.5px 0 0 2.5px;
+  transform-origin: 0 0;
+  transition: border-color 0.8s;
+}
+.aim b {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 0.3em 0.7em;
+  border-radius: 0.35rem;
+  background: var(--tint);
+  color: var(--ink);
+  font-size: 0.82rem;
+  font-weight: 750;
+  line-height: 1.2;
+  white-space: nowrap;
+  clip-path: inset(0 100% 0 0);
+  transition:
+    clip-path 0.35s var(--travel),
+    background-color 0.8s;
+}
+.aim b.is-on {
+  clip-path: inset(0);
+}
+.acts,
+.hero-act {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem 1rem;
+  align-items: center;
+}
+
+/* His sign at the top of every page. It stays with the top of the page and does not follow. */
+.badge {
+  position: absolute;
+  z-index: 40;
+  top: clamp(0.9rem, 2.6vh, 1.5rem);
+  left: var(--side);
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  color: var(--oat);
+  text-decoration: none;
+  font-size: 0.92rem;
+  font-weight: 700;
+  font-stretch: 106%;
+  line-height: 1.22;
+}
+.mark {
+  display: block;
+  width: clamp(3.1rem, 3.9vw, 4rem);
+  height: auto;
+  border-radius: 50%;
+  box-shadow: 0 0.22rem 0 #0a1130;
+  transition: transform 0.7s cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+@media (hover: hover) {
+  .badge:hover .mark {
+    transform: rotate(-12deg) scale(1.07);
+  }
+}

@@ -1,0 +1,80 @@
+/* The page of one service. It uses the layout of the project pages. */
+.offer .case-top h1 {
+  max-width: 13ch;
+  font-size: clamp(2.5rem, 7vw, 7.4rem);
+}
+.offer-parts > div {
+  padding: 1.3rem 0;
+  border-top: 1.5px solid #2b3247;
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr);
+  gap: 0.4rem 2rem;
+}
+.offer-parts > div:first-child {
+  padding-top: 0;
+  border: 0;
+}
+.offer-parts dt {
+  color: var(--oat);
+  font-size: clamp(1.2rem, 1.6vw, 1.7rem);
+  font-weight: 800;
+  font-stretch: 106%;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.offer-parts dd {
+  font-weight: 450;
+}
+.offer-work {
+  padding: 0 var(--side);
+}
+.offer-work h2 {
+  font-size: clamp(1.5rem, 2.5vw, 2.5rem);
+  margin-bottom: 1.6rem;
+}
+.offer-work > div {
+  display: flex;
+  gap: 1.6rem;
+}
+.offer-work a {
+  flex: 1;
+  display: grid;
+  gap: 0.35rem;
+  align-content: start;
+  text-decoration: none;
+}
+.offer-work a:first-child {
+  flex: 1.55;
+}
+.offer-work img {
+  width: 100%;
+  height: clamp(12rem, 23vw, 25rem);
+  object-fit: cover;
+  object-position: 0 0;
+  border-radius: 0.8rem;
+  margin-bottom: 0.6rem;
+  transition: clip-path 0.7s var(--settle);
+  clip-path: inset(0 round 0.8rem);
+}
+.offer-work b {
+  font-size: clamp(1.2rem, 1.6vw, 1.7rem);
+  font-weight: 800;
+  line-height: 1.2;
+}
+.offer-work span {
+  max-width: 30em;
+  color: #cfd3df;
+}
+@media (hover: hover) {
+  .offer-work a:hover img {
+    clip-path: inset(0.7rem round 1.5rem);
+  }
+  .offer-work a:hover b {
+    color: var(--orange);
+  }
+}
+.offer-why {
+  margin-top: 1rem;
+  max-width: 34em;
+  color: #cfd3df;
+}

@@ -1,0 +1,271 @@
+/* About */
+.about {
+  position: relative;
+  background: var(--oat);
+  color: var(--ink);
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 3rem clamp(2rem, 5vw, 6rem);
+  padding: clamp(4.5rem, 13vh, 9rem) var(--side) 0;
+  overflow: clip;
+}
+/* The cloth lies behind the words and stays on the screen while they pass. */
+.about-cloth {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.about-cloth canvas {
+  display: block;
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: 100svh;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.is-knit .about-cloth canvas {
+  opacity: 1;
+}
+.about-say {
+  position: relative;
+  z-index: 1;
+}
+.path-card {
+  position: fixed;
+  z-index: 30;
+  left: 0;
+  top: 0;
+  width: clamp(10.5rem, 14vw, 14.5rem);
+  pointer-events: none;
+  perspective: 60rem;
+}
+.path-card img {
+  width: 100%;
+  border-radius: 0.5rem 0.5rem 0 0;
+}
+.path-card b {
+  display: block;
+  padding: 0.3rem 0.7rem;
+  font-size: 0.9rem;
+  border-radius: 0 0 0.5rem 0.5rem;
+  background: var(--ink);
+  color: var(--oat);
+  font-weight: 700;
+}
+.path-card > * {
+  transform: translateY(1.5rem) rotateX(-40deg) scale(0.6);
+  transform-origin: 50% 100%;
+  opacity: 0;
+  transition:
+    transform 0.3s,
+    opacity 0.18s;
+}
+.path-card.is-on > * {
+  transform: none;
+  opacity: 1;
+  transition:
+    transform 0.6s cubic-bezier(0.3, 1.5, 0.5, 1),
+    opacity 0.15s;
+}
+.about h2,
+.faq h2 {
+  font-size: clamp(2rem, min(3.7vw, 6.4vh), 4.2rem);
+}
+.about-say > p {
+  max-width: 36em;
+  margin-bottom: 1rem;
+}
+/* The words lie on strips of the ground colour, so the knitted wool never runs behind a letter. */
+.about-say > .about-text {
+  max-width: 31em;
+  margin-bottom: 1.25rem;
+  font-size: clamp(1.1rem, 1.42vw, 1.5rem);
+  font-weight: 650;
+  line-height: 1.62;
+}
+.about-text strong {
+  font-weight: 850;
+  color: var(--deep);
+}
+.about-say > .about-lead {
+  max-width: 21em;
+  margin: 1.6rem 0 2.2rem;
+  font-size: clamp(1.5rem, 2.75vw, 3rem);
+  line-height: 1.16;
+  letter-spacing: -0.025em;
+  text-wrap: pretty;
+}
+.about-lead b {
+  font-weight: 750;
+  font-stretch: 106%;
+}
+.about .acts {
+  margin: 1.8rem 0 clamp(3rem, 9vh, 6rem);
+}
+.about-me {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  margin: calc(-1 * clamp(4.5rem, 13vh, 9rem)) calc(-1 * var(--side)) 0 -4vw;
+  display: grid;
+  align-items: end;
+}
+.about-me > * {
+  grid-area: 1 / 1;
+}
+.about-me img {
+  width: 100%;
+  height: 88svh;
+  object-fit: contain;
+  object-position: 50% 100%;
+}
+/* The card can be pulled over the words, so its canvas covers the whole section and lies on top. */
+.about-card {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.about-card canvas {
+  display: none;
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: 100svh;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.is-3d-card {
+  touch-action: pan-y pinch-zoom;
+}
+.is-3d-card .about-card canvas {
+  display: block;
+}
+.is-3d-card.is-on .about-card canvas {
+  opacity: 1;
+}
+.is-3d-card .about-me img {
+  visibility: hidden;
+}
+.path-head {
+  font-size: clamp(1.9rem, 3.2vw, 3.6rem);
+  margin-bottom: 1.4rem;
+}
+/* His way: every step has its own colour, which runs in from the left while the visitor scrolls. */
+.path {
+  padding-bottom: clamp(4rem, 14vh, 9rem);
+  perspective: 60rem;
+  display: grid;
+  gap: 0.55rem;
+}
+.path li {
+  --on: 1;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(8rem, 15rem) 1fr;
+  align-items: center;
+  gap: 0.25rem 2rem;
+  padding: 1.25rem 1.5rem;
+  transform-origin: 50% 0;
+  transition: translate 0.5s var(--settle);
+}
+.path li::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: 0.5rem 2.4rem 2.4rem 0.5rem;
+  background: var(--c);
+  clip-path: inset(0 calc((1 - var(--on)) * 100%) 0 0 round 0.5rem 2.4rem 2.4rem 0.5rem);
+}
+@media (hover: hover) {
+  .path li[data-pic]:hover {
+    translate: 0.8rem 0;
+  }
+}
+.path h4 {
+  font-size: clamp(1.25rem, 1.65vw, 1.75rem);
+  font-weight: 850;
+  font-stretch: 106%;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.path p {
+  font-weight: 650;
+}
+@media (max-width: 1100px) {
+  .path li {
+    grid-template-columns: 1fr;
+  }
+}
+.faq {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
+  gap: 2rem clamp(2rem, 5vw, 6rem);
+  padding: clamp(5rem, 14vh, 9rem) var(--side);
+  background: var(--navy);
+}
+.faq h2 {
+  max-width: 9ch;
+}
+.faq details {
+  border-top: 2px solid #3c4a80;
+  interpolate-size: allow-keywords;
+}
+.faq details:last-child {
+  border-bottom: 2px solid #3c4a80;
+}
+.faq summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1.15rem 0;
+  font-size: clamp(1.1rem, 1.55vw, 1.6rem);
+  font-weight: 750;
+  line-height: 1.25;
+  list-style: none;
+  cursor: pointer;
+  transition:
+    color 0.25s,
+    padding 0.5s var(--settle);
+}
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+.faq summary svg {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: none;
+  stroke: var(--orange);
+  stroke-width: 3;
+  stroke-linecap: round;
+  transition: rotate 0.6s cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+.faq details[open] summary svg {
+  rotate: 45deg;
+}
+.faq details::details-content {
+  height: 0;
+  overflow: clip;
+  transition:
+    height 0.5s var(--settle),
+    content-visibility 0.5s allow-discrete;
+}
+.faq details[open]::details-content {
+  height: auto;
+}
+.faq details p {
+  max-width: 38em;
+  padding: 0 3rem 1.4rem 0;
+  color: #d9dded;
+}
+@media (hover: hover) {
+  .faq summary:hover {
+    color: #ffb08a;
+    padding-left: 0.6rem;
+  }
+}

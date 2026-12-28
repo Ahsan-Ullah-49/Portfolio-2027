@@ -1,0 +1,196 @@
+/* The last call. The canvas builds the line; without 3D the same line is plain text. */
+.hire {
+  position: relative;
+  min-height: 100svh;
+  background: #1c46c6;
+  color: var(--oat);
+}
+.hire.is-3d {
+  height: 205svh;
+}
+.hire-stage {
+  position: relative;
+  height: 100svh;
+  min-height: 36rem;
+  overflow: clip;
+  display: grid;
+}
+.is-3d .hire-stage {
+  position: sticky;
+  top: 0;
+}
+.hire-stage canvas {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: 80%;
+  display: none;
+  opacity: 0;
+}
+.is-3d canvas {
+  display: block;
+}
+.is-on.hire canvas {
+  opacity: 1;
+}
+.hire-text {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(1.3rem, 3.2vh, 1.9rem);
+  padding: 4.5rem var(--side) clamp(1.4rem, 3.4vh, 2.6rem);
+  text-align: center;
+}
+.is-3d .hire-text {
+  justify-content: flex-end;
+  pointer-events: none;
+}
+.hire-text :is(a, button) {
+  pointer-events: auto;
+}
+.hire-top {
+  font-size: clamp(1.05rem, 1.35vw, 1.4rem);
+  font-weight: 700;
+}
+.is-3d .hire-top {
+  position: absolute;
+  top: clamp(4.6rem, 9.5vh, 6rem);
+}
+.hire h2 {
+  font-size: clamp(4.2rem, 17vw, 17rem);
+  font-weight: 900;
+  font-stretch: 125%;
+  line-height: 0.84;
+  letter-spacing: -0.045em;
+}
+.hire h2 span {
+  display: block;
+  color: #ff8a4c;
+}
+.is-3d.hire h2 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.hire-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.9rem 1rem;
+}
+.hire .btn {
+  --edge: #0b2272;
+}
+.hire .btn-line {
+  --bg: #0f2f97;
+}
+.hire-row .btn {
+  margin-bottom: 0.3rem;
+}
+.hire-signs {
+  gap: 0.4rem 1.7rem;
+}
+.hire-signs a {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 2.75rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.sign {
+  width: 1.35rem;
+  height: 1.35rem;
+  fill: currentColor;
+  transition: transform 0.5s cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+@media (hover: hover) {
+  .hire-signs a:hover {
+    color: #ffc24a;
+  }
+  .hire-signs a:hover .sign {
+    transform: rotate(-14deg) scale(1.25);
+  }
+}
+/* The contact sticker. Two faces lie on each other, so a new colour can run in over the old one. */
+.seal {
+  position: absolute;
+  z-index: 3;
+  right: calc(var(--side) + 2vw);
+  top: 52%;
+  width: clamp(8.6rem, 13vw, 12.5rem);
+  aspect-ratio: 1;
+  pointer-events: none;
+  display: none;
+  will-change: transform;
+}
+.has-seal .seal {
+  display: block;
+}
+.seal-body,
+.seal-face {
+  position: absolute;
+  inset: 0;
+}
+.seal-face svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 106%;
+  overflow: visible;
+}
+.seal-face path {
+  transform-origin: 100px 100px;
+  rotate: var(--turn, 0deg);
+}
+.seal-edge {
+  fill: var(--edge);
+}
+.seal-top {
+  fill: var(--face);
+}
+.seal-face {
+  clip-path: circle(130% at 50% 50%);
+}
+.seal-face > span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  font-size: clamp(1.5rem, 2.1vw, 2.05rem);
+  font-weight: 850;
+  font-stretch: 104%;
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+}
+.seal-face i {
+  display: block;
+  overflow: hidden;
+  font-style: normal;
+  padding: 0.02em 0.1em 0.1em;
+  margin-top: -0.06em;
+}
+.seal-face b {
+  display: block;
+  font-weight: inherit;
+  transform-origin: 0 100%;
+}
+@media (hover: hover) and (pointer: fine) {
+  .hire {
+    cursor: var(--cur-hot);
+  }
+  .has-seal.hire {
+    cursor: none;
+  }
+  body:has(.has-seal.hire:hover):not(:has(.hire :is(a, button):hover)) .aim {
+    visibility: hidden;
+  }
+  .has-seal.hire :is(a, button) {
+    cursor: var(--cur-hot);
+  }
+}

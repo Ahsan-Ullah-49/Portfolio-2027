@@ -1,0 +1,133 @@
+/* Toolbox */
+@property --lamp {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #1c2750;
+}
+.box {
+  position: relative;
+  background: radial-gradient(
+    74% 62% at 52% 40%,
+    color-mix(in oklab, var(--lamp) 84%, #fff),
+    var(--lamp) 78%
+  );
+  transition: --lamp 0.7s;
+}
+.box.is-keys .tiles {
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+.box.is-keys.is-on .tiles {
+  opacity: 1;
+}
+.box-word.is-lit {
+  color: var(--oat);
+}
+.box-stage {
+  position: relative;
+  height: 100svh;
+  min-height: 34rem;
+  overflow: clip;
+}
+/* The section rests a little, so there is time to play. */
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .box-hold {
+    height: 150svh;
+  }
+  .box-stage {
+    position: sticky;
+    top: 0;
+  }
+}
+.box-stage .tiles {
+  pointer-events: auto;
+  touch-action: pan-y;
+}
+.box-head {
+  position: absolute;
+  z-index: 2;
+  left: var(--side);
+  top: clamp(1.6rem, 5vh, 3.4rem);
+  pointer-events: none;
+}
+.box-head h2 {
+  font-size: clamp(2rem, min(3.7vw, 6.4vh), 4.2rem);
+}
+.box-say {
+  position: absolute;
+  z-index: 2;
+  right: var(--side);
+  top: clamp(4.9rem, 13vh, 9rem);
+  width: 25vw;
+  pointer-events: none;
+}
+.box-say a {
+  pointer-events: auto;
+  white-space: nowrap;
+}
+.box-say > div {
+  display: grid;
+  gap: 0.55rem;
+}
+.box-say > div > * {
+  animation: tell 0.6s var(--settle) both;
+}
+.box-say > div > :nth-child(3) {
+  animation-delay: 0.06s;
+}
+.box-say > div > :nth-child(4) {
+  animation-delay: 0.12s;
+}
+.box-say > div > :nth-child(5) {
+  animation-delay: 0.18s;
+}
+@keyframes tell {
+  from {
+    opacity: 0;
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(1rem);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(-0.2rem -1rem);
+    transform: none;
+  }
+}
+.box-say h3 {
+  font-size: clamp(1.5rem, min(2.3vw, 4vh), 2.7rem);
+}
+.box-say p {
+  font-size: 1.02rem;
+  text-wrap: pretty;
+}
+.box-say img {
+  width: 5.4rem;
+}
+.is-keys .box-say img {
+  display: none;
+}
+.box-word {
+  position: absolute;
+  left: var(--side);
+  top: clamp(7.4rem, 20vh, 12rem);
+  width: 54vw;
+  font-weight: 850;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  color: #33427d;
+  white-space: nowrap;
+}
+.box-word span {
+  display: inline-block;
+  animation: word 0.7s var(--settle);
+}
+@keyframes word {
+  from {
+    clip-path: inset(100% 0 0 0);
+    transform: translateY(35%);
+  }
+  to {
+    clip-path: inset(-10% -5% -20% -5%);
+    transform: none;
+  }
+}

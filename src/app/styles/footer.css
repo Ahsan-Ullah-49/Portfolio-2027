@@ -1,0 +1,393 @@
+/* The site is a sheet that lies on the last page. `.is-under` says that the last page fits on the screen, so it can lie still. */
+.upper {
+  --bow: clamp(1.8rem, 4.4vw, 4.6rem);
+  position: relative;
+  z-index: 1;
+  background: var(--ink);
+  border-radius: 0 0 var(--bow) var(--bow);
+  box-shadow: 0 1.2rem 3rem rgb(4 6 14 / 0.55);
+}
+.upper > :last-child {
+  border-radius: 0 0 var(--bow) var(--bow);
+  overflow: clip;
+}
+.foot {
+  --open: 0;
+  --pull: 0;
+  position: relative;
+  z-index: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-height: 100svh;
+  padding: clamp(1rem, 4.4vh, 2.6rem) clamp(0.8rem, 2.6vw, 3rem) 0;
+  background: repeating-linear-gradient(
+    118deg,
+    #13204d 0 9rem,
+    #ff5c17 9rem 15rem,
+    #f2e6d1 15rem 18rem,
+    #1f4dc7 18rem 27rem,
+    #8c2908 27rem 31rem,
+    #fba81f 31rem 34rem
+  );
+  color: var(--ink);
+  overflow: clip;
+}
+.is-under > .foot {
+  position: sticky;
+  bottom: 0;
+}
+.foot > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+.foot.is-live > canvas {
+  opacity: 1;
+}
+/* One pane of liquid glass, by his own wish. With 3D the scene draws it, with a rim that bends the strips behind it. Without 3D the browser draws a plain one. */
+.foot-glass {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  padding: clamp(1.5rem, 4.6vh, 3.2rem) clamp(1.2rem, 3vw, 3.6rem) 0;
+  border-radius: clamp(1.8rem, 3.6vw, 3.6rem) clamp(1.8rem, 3.6vw, 3.6rem) 0 0;
+  margin-bottom: -1px;
+  pointer-events: none;
+}
+.foot-glass :is(a, button) {
+  pointer-events: auto;
+}
+.foot:not(.is-live) .foot-glass {
+  background: rgb(255 246 232 / 0.8);
+  box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.9);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+.foot-top {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 1.5rem clamp(1.5rem, 3.4vw, 4.5rem);
+}
+.foot-logo {
+  display: block;
+  width: fit-content;
+  margin-bottom: clamp(0.3rem, 1.4vh, 1rem);
+  border-radius: 50%;
+}
+.foot-logo .mark {
+  width: clamp(2.9rem, 7.4vh, 4.6rem);
+  transition: rotate 0.9s var(--settle);
+}
+.foot-logo .mark g {
+  transform-origin: 50px 50px;
+}
+.foot h2 {
+  font-size: clamp(2.6rem, min(6vw, 12vh), 6.2rem);
+  line-height: 0.98;
+  margin-bottom: 0.2em;
+  white-space: nowrap;
+}
+.foot h3 {
+  margin-bottom: 0.45rem;
+  color: var(--deep);
+  font-size: 1.18rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.foot-hello p {
+  margin-top: 0.7rem;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+.foot-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.foot-key {
+  --plate: 2.9rem;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 2.9rem;
+  overflow: hidden;
+  border-radius: 0.8rem;
+  background: var(--navy);
+  color: var(--oat);
+  font-weight: 700;
+  font-size: 1rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.foot-key::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--key);
+  clip-path: inset(0 calc(100% - var(--plate)) 0 0 round 0 0.8rem 0.8rem 0);
+  transition: clip-path 0.55s var(--travel);
+}
+.foot-key .icon {
+  position: relative;
+  flex: none;
+  width: 1.35rem;
+  margin-inline: calc((var(--plate) - 1.35rem) / 2);
+  fill: var(--sign, var(--ink));
+  transition: transform 0.6s cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+.foot-key span {
+  position: relative;
+  padding: 0 1.1rem 0 0.75rem;
+  transition:
+    transform 0.55s var(--settle),
+    color 0.3s 0.1s;
+}
+.is-whatsapp {
+  --key: #25d366;
+}
+.is-mail {
+  --key: var(--orange);
+}
+.is-github {
+  --key: var(--oat);
+}
+.is-file {
+  --key: #ffc24a;
+}
+.foot nav {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: space-around;
+  gap: 1.5rem;
+  font-weight: 700;
+}
+.foot li a {
+  position: relative;
+  display: inline-block;
+  padding: 0.2rem 0;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.foot nav a span {
+  display: block;
+  transition:
+    transform 0.5s var(--settle),
+    color 0.25s;
+}
+.foot nav svg {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 1.15rem;
+  fill: var(--orange);
+  transform: translateY(-50%) rotate(-80deg) scale(0);
+  transform-origin: 0 60%;
+  transition: transform 0.5s cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+.foot-more-ways {
+  display: grid;
+  gap: 0.9rem;
+}
+.foot-more-ways .foot-keys {
+  flex-direction: column;
+}
+.foot-social {
+  display: flex;
+  gap: 0.45rem;
+}
+.foot-social :is(a, span) {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 0.8rem;
+  background: var(--navy);
+  pointer-events: auto;
+  transition:
+    transform 0.5s cubic-bezier(0.3, 1.7, 0.5, 1),
+    border-radius 0.4s;
+}
+/* The colour of the brand rises like water. */
+.foot-social :is(a, span)::before {
+  content: "";
+  position: absolute;
+  left: -40%;
+  top: 0;
+  width: 180%;
+  height: 220%;
+  border-radius: 42%;
+  background: var(--key);
+  transform: translateY(52%) rotate(0deg);
+  transition: transform 0.75s var(--settle);
+}
+.foot-social .icon {
+  position: relative;
+  width: 1.2rem;
+  fill: var(--oat);
+  transition: transform 0.6s cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+.foot-social .is-instagram {
+  --key: #d6249f;
+}
+.foot-social .is-facebook {
+  --key: #0866ff;
+}
+.foot-social .is-tiktok {
+  --key: #ee1d52;
+}
+.foot-social .is-youtube {
+  --key: #f00;
+}
+.foot-social .is-linkedin {
+  --key: #0a66c2;
+}
+@media (hover: hover) {
+  .foot-logo:hover .mark {
+    rotate: 360deg;
+  }
+  .foot-key:hover::before {
+    clip-path: inset(0 0 0 0 round 0 0 0 0);
+  }
+  .foot-key:hover .icon {
+    transform: rotate(-12deg) scale(1.18);
+  }
+  .foot-key:hover span {
+    color: var(--ink);
+    transform: translateX(0.2rem);
+  }
+  .foot nav a:hover span {
+    transform: translateX(1.5rem);
+    color: var(--deep);
+  }
+  .foot nav a:hover svg {
+    transform: translateY(-50%) rotate(0) scale(1);
+  }
+  .foot-social :is(a, span):hover {
+    transform: translateY(-0.45rem) rotate(-6deg);
+    border-radius: 1.2rem;
+  }
+  .foot-social :is(a, span):hover::before {
+    transform: translateY(-20%) rotate(70deg);
+  }
+  .foot-social :is(a, span):hover .icon {
+    transform: scale(1.22) rotate(6deg);
+  }
+  .foot-fix:hover {
+    color: #ffc24a;
+  }
+}
+.foot-up {
+  position: relative;
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  overflow: hidden;
+  border-radius: 0.8rem;
+  background: var(--orange);
+}
+.foot-up .icon {
+  grid-area: 1 / 1;
+  place-self: center;
+  width: 1.2rem;
+  fill: var(--ink);
+  transition: transform 0.5s var(--travel);
+}
+.foot-up .icon + .icon {
+  transform: translateY(2.4rem);
+}
+@media (hover: hover) {
+  .foot-up:hover .icon {
+    transform: translateY(-2.4rem);
+  }
+  .foot-up:hover .icon + .icon {
+    transform: none;
+  }
+}
+.foot :focus-visible {
+  outline-color: var(--ink);
+}
+.foot-end :focus-visible {
+  outline-color: #ffc24a;
+}
+.foot-name {
+  align-self: end;
+  font-size: 16.6vw;
+  font-weight: 900;
+  font-stretch: 75%;
+  line-height: 0.82;
+  letter-spacing: -0.035em;
+  text-align: center;
+  white-space: nowrap;
+  color: #1c2750;
+}
+.foot-name span + span {
+  color: var(--deep);
+}
+.foot.is-live .foot-name {
+  visibility: hidden;
+  font-size: 0;
+  min-height: clamp(9rem, 30vh, 20rem);
+}
+.foot-end {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-inline: calc(-1 * clamp(0.8rem, 2.6vw, 3rem));
+  padding: 0.45rem calc(var(--side) + clamp(8rem, 12vw, 12.4rem)) 0.45rem var(--side);
+  background: var(--ink);
+  color: #dfe3f2;
+  font-size: 0.95rem;
+}
+.foot-fix {
+  padding: 0.35rem 0;
+  font-weight: 700;
+}
+.foot-acts {
+  display: flex;
+  align-items: center;
+  gap: 1.4rem;
+}
+.foot-fix {
+  opacity: 0;
+  visibility: hidden;
+}
+.foot-fix.is-on {
+  opacity: 1;
+  visibility: visible;
+  color: #ffc24a;
+}
+.foot-more b {
+  position: relative;
+  display: block;
+  font-weight: 700;
+  color: #b9c2e4;
+}
+.foot-more b::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  color: #ffc24a;
+  white-space: nowrap;
+  clip-path: inset(0 calc((1 - var(--pull)) * 100%) 0 0);
+}
+.foot-more {
+  transition: scale 0.4s var(--settle);
+  transform-origin: 50% 100%;
+}
+.is-pulled .foot-more {
+  scale: calc(1.05 + var(--pull) * 0.35);
+}
+@media (prefers-reduced-motion: reduce) {
+  .foot-more {
+    display: none;
+  }
+}

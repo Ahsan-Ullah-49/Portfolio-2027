@@ -1,0 +1,229 @@
+/* The menu: one sheet of cloth above the screen, with its label hanging out below the edge. The rules are the checked line of the sweater. */
+.pull {
+  position: fixed;
+  z-index: 60;
+  top: 0;
+  right: var(--side);
+  width: min(clamp(20rem, 31vw, 31rem), calc(100vw - 2 * var(--side)));
+  height: 0;
+  perspective: 70rem;
+  perspective-origin: 50% 0;
+  transition: transform 0.6s var(--settle);
+}
+.nav-away .pull:not(.is-out):not(:focus-within) {
+  transform: translateY(-2.6rem);
+}
+/* The last page lists every page itself, and the robot sits where the label hangs while the talk is open. */
+:has(.agent.is-open) .pull:not(.is-out):not(:focus-within),
+.foot-here .pull:not(.is-out):not(:focus-within) {
+  transform: translateY(-7rem);
+}
+.pull-scrim {
+  position: fixed;
+  inset: 0 -100vw 0 -100vw;
+  height: 100vh;
+  background: #05060a;
+  opacity: 0;
+  pointer-events: none;
+}
+.sheet {
+  position: absolute;
+  inset: 0 0 auto;
+  padding: 1rem 1.15rem 1.5rem;
+  background: var(--oat);
+  color: var(--ink);
+  border-radius: 0 0 0 1.4rem;
+  transform: translateY(-100%);
+  transform-origin: 50% 0;
+}
+/* More cloth above, so nothing opens up when it drops too far. */
+.sheet::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 calc(100% - 1px);
+  height: 9rem;
+  background: inherit;
+}
+.sheet nav {
+  visibility: hidden;
+}
+.pull.is-out .sheet nav {
+  visibility: visible;
+}
+.row {
+  position: relative;
+}
+.row::before {
+  content: "";
+  display: block;
+  height: 4px;
+  background: repeating-linear-gradient(90deg, #b04a1c 0 0.5rem, var(--navy) 0.5rem 1rem);
+}
+.row a {
+  display: flex;
+  align-items: center;
+  height: clamp(3.4rem, min(5.7vw, 10.4vh), 5.6rem);
+  overflow: hidden;
+  text-decoration: none;
+}
+.row img {
+  --wide: clamp(4.4rem, min(6.9vw, 12.4vh), 7rem);
+  flex: none;
+  width: 0;
+  height: 82%;
+  object-fit: cover;
+  border-radius: 0.9rem;
+  transform: rotate(-9deg) scale(0.7);
+  transition:
+    width 0.5s var(--settle),
+    margin-right 0.5s var(--settle),
+    transform 0.6s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.row-word {
+  flex: 1;
+  overflow: hidden;
+  font-size: clamp(2.2rem, min(3.9vw, 7.2vh), 3.8rem);
+  font-weight: 800;
+  font-stretch: 100%;
+  letter-spacing: -0.035em;
+  line-height: 1.16;
+}
+.row-word > span {
+  display: block;
+  transform-origin: 0 100%;
+  white-space: nowrap;
+}
+.row-word i {
+  position: relative;
+  display: inline-block;
+  white-space: pre;
+  font-style: normal;
+  transition: transform 0.42s var(--travel) calc(var(--i) * 0.022s);
+}
+.row-word i::after {
+  content: attr(data-c) / "";
+  position: absolute;
+  left: 0;
+  top: 100%;
+  color: #b0410f;
+}
+.row-go {
+  flex: none;
+  margin-right: 0.3rem;
+  width: 2rem;
+  height: 2rem;
+  padding: 0.35rem;
+  border-radius: 50%;
+  background: var(--orange);
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition:
+    transform 0.5s cubic-bezier(0.3, 1.7, 0.5, 1),
+    background-color 0.3s,
+    stroke 0.3s;
+}
+.row.is-here img,
+.row a:focus-visible img,
+.sheet:not(:has(.is-here, .row:hover, .row a:focus-visible)) .row:first-child img {
+  width: var(--wide);
+  margin-right: 0.9rem;
+  transform: none;
+}
+.row a:focus-visible {
+  outline-offset: -4px;
+  outline-color: var(--deep);
+}
+@media (hover: hover) {
+  .row:hover img {
+    width: var(--wide);
+    margin-right: 0.9rem;
+    transform: rotate(-2.5deg);
+  }
+  .row:hover .row-word i {
+    transform: translateY(-100%);
+  }
+  .sheet:has(.row:hover) .row.is-here:not(:hover) img {
+    width: 0;
+    margin-right: 0;
+    transform: rotate(-9deg) scale(0.7);
+  }
+  .row:hover .row-go {
+    transform: rotate(45deg) scale(1.18);
+    background-color: var(--ink);
+    stroke: var(--oat);
+  }
+}
+@media (hover: none) {
+  .row img {
+    width: var(--wide);
+    margin-right: 0.9rem;
+    transform: none;
+  }
+}
+/* The label is cut with pinking shears, like a cloth sample. */
+.pull-tag {
+  position: absolute;
+  top: calc(100% - 1px);
+  right: 0;
+  width: clamp(7.2rem, 9.6vw, 9rem);
+  padding: 1.35rem 0 1.5rem;
+  background: var(--tag, var(--orange));
+  color: var(--ink);
+  font-weight: 800;
+  font-stretch: 104%;
+  font-size: 1.12rem;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+  text-align: center;
+  transform-origin: 50% 0;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 100%,
+    92.86% calc(100% - 0.55rem),
+    85.71% 100%,
+    78.57% calc(100% - 0.55rem),
+    71.43% 100%,
+    64.29% calc(100% - 0.55rem),
+    57.14% 100%,
+    50% calc(100% - 0.55rem),
+    42.86% 100%,
+    35.71% calc(100% - 0.55rem),
+    28.57% 100%,
+    21.43% calc(100% - 0.55rem),
+    14.29% 100%,
+    7.14% calc(100% - 0.55rem),
+    0 100%
+  );
+  transition:
+    padding 0.45s cubic-bezier(0.3, 1.7, 0.5, 1),
+    background-color 0.3s;
+}
+.pull-tag::before {
+  content: "";
+  position: absolute;
+  top: 0.6rem;
+  left: 0.7rem;
+  right: 0.7rem;
+  height: 3px;
+  background: repeating-linear-gradient(90deg, var(--ink) 0 0.42rem, transparent 0.42rem 0.72rem);
+}
+.pull-tag:focus-visible {
+  outline: none;
+  background-color: var(--oat);
+  box-shadow: inset 0 0 0 4px var(--ink);
+}
+.pull-tag[aria-expanded="true"] {
+  background-color: #ffc83d;
+}
+@media (hover: hover) {
+  .pull-tag:hover {
+    padding-top: 2.1rem;
+  }
+}

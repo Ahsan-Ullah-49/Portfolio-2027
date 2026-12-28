@@ -1,0 +1,120 @@
+/* Project pages */
+.case-top {
+  padding: clamp(7rem, 20vh, 12rem) var(--side) clamp(2rem, 6vh, 4rem);
+}
+.case-top h1 {
+  font-size: clamp(2.6rem, 9.4vw, 9.6rem);
+  padding-bottom: 0.06em;
+}
+.case-top .lead {
+  margin: 1rem 0 2.4rem;
+  max-width: 32em;
+}
+.case-top dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.6fr;
+  gap: 1.2rem 2rem;
+  margin-bottom: 2rem;
+}
+.case-top dl div {
+  border-top: 1.5px solid #3a4360;
+  padding-top: 0.7rem;
+}
+dt {
+  color: var(--soft);
+  font-size: 0.94rem;
+}
+dd {
+  margin: 0;
+  font-weight: 600;
+}
+.case-shot {
+  margin: 0 var(--side);
+  border-radius: 0.8rem;
+  overflow: hidden;
+}
+.case-shot img {
+  width: 100%;
+}
+.case-text {
+  padding: clamp(4rem, 12vh, 8rem) var(--side);
+  display: grid;
+  gap: clamp(3rem, 8vh, 5rem);
+}
+.case-text section {
+  display: grid;
+  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+  gap: 1rem 3rem;
+}
+.case-text h2 {
+  font-size: clamp(1.5rem, 2.5vw, 2.5rem);
+}
+.case-text .tools {
+  grid-column: 2;
+  margin-top: 0.6rem;
+}
+.case-text li + li {
+  border-top: 1.5px solid #2b3247;
+}
+.case-text ul:not(.tools) li {
+  padding: 0.8rem 0;
+}
+.case-text ul:not(.tools) li:first-child {
+  padding-top: 0;
+}
+.case-text .tools li + li {
+  border: 0;
+}
+.case-more {
+  display: grid;
+  gap: 1.4rem;
+  padding: 0 var(--side) clamp(4rem, 12vh, 8rem);
+  align-items: start;
+}
+.case-more .case-shot {
+  margin: 0;
+}
+.case-more.has-phone {
+  grid-template-columns: 1fr 0.29fr;
+}
+.case-more.has-phone .case-shot:not(.case-phone) {
+  grid-column: 1;
+}
+.case-phone {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  position: sticky;
+  top: 5rem;
+}
+.next {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 32vw);
+  gap: 2rem;
+  align-items: center;
+  background: var(--orange);
+  color: var(--ink);
+  text-decoration: none;
+  padding: clamp(2.5rem, 8vh, 5rem) var(--side);
+  overflow: clip;
+}
+.next small {
+  display: block;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+.next b {
+  font-size: clamp(2.2rem, 6.6vw, 6.8rem);
+  font-weight: 800;
+  font-stretch: 112%;
+  letter-spacing: -0.03em;
+  line-height: 1.02;
+}
+.next img {
+  border-radius: 0.6rem;
+  transition: transform 0.9s var(--settle);
+}
+@media (hover: hover) {
+  .next:hover img {
+    transform: translateX(-4%) scale(1.06);
+  }
+}

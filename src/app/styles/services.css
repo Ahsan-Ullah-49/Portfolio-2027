@@ -1,0 +1,296 @@
+/* Services */
+/* Services: a laptop in the middle of a room that changes its colour. Behind it run the big words, and each service comes out of the screen. */
+.make {
+  position: relative;
+}
+.make-stage {
+  position: relative;
+  overflow: clip;
+  padding: clamp(6rem, 18vh, 12rem) var(--side) 6rem;
+}
+.make .big {
+  max-width: 19ch;
+}
+.make-list {
+  display: grid;
+  gap: 5rem;
+  margin-top: 4rem;
+}
+.make-list li:has(> h3) {
+  display: grid;
+  justify-items: start;
+  gap: 0.9rem;
+}
+.make-list h3 {
+  font-size: clamp(1.9rem, min(3.4vw, 6.1vh), 4rem);
+  max-width: 17ch;
+  line-height: 1.06;
+}
+/* The last words of a heading stand on a strip of ink, and the promises are strips too, so they are easy to read on every colour. */
+.make-list mark {
+  display: inline-block;
+  margin: 0.06em 0 0 -0.1em;
+  padding: 0.02em 0.2em 0.1em;
+  border-radius: 0.14em;
+  background: var(--ink);
+  color: color-mix(in oklab, var(--room) 55%, #fff);
+  rotate: -2deg;
+  white-space: nowrap;
+}
+.make-list .lead {
+  max-width: 25em;
+  font-weight: 600;
+}
+.make-list .more {
+  font-size: 1.15em;
+  font-weight: 800;
+}
+.make-list ul {
+  display: grid;
+  justify-items: start;
+  gap: 0.42rem;
+  max-width: 33rem;
+}
+.make-list ul li {
+  padding: 0.42em 0.95em 0.46em;
+  border-radius: 0.35em 1.4em 1.4em 0.35em;
+  background: var(--oat);
+  color: var(--ink);
+  font-weight: 700;
+  line-height: 1.25;
+}
+.make-list img {
+  width: min(100%, 44rem);
+  border-radius: 0.8rem;
+}
+@media (min-width: 900px) {
+  .make:not(.is-3d) .make-list > li {
+    grid-template-columns: 1.1fr 1fr;
+    grid-template-rows: auto auto auto 1fr;
+    column-gap: 4rem;
+  }
+  .make:not(.is-3d) .make-list > li > :not(img) {
+    grid-column: 2;
+  }
+  .make:not(.is-3d) .make-list img {
+    grid-row: 1 / span 4;
+  }
+}
+.make-ground,
+.make-words,
+.make canvas,
+.make-tabs,
+.make-first {
+  display: none;
+}
+.is-3d .make-first {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+.is-3d.is-near:not(.is-on) .make-first {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .make {
+    height: calc((var(--turns) + 2.75) * 100svh);
+  }
+}
+.is-3d .make-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  padding: 0;
+}
+.is-3d :is(.make-ground, .make-words, canvas) {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.make-ground i {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+.make-words {
+  pointer-events: none;
+}
+.make-words p {
+  position: absolute;
+  left: 0;
+  top: 1.5vh;
+  overflow: hidden;
+  visibility: hidden;
+  width: 100%;
+  padding-left: calc(var(--side) - 0.4rem);
+}
+.make-words span {
+  display: block;
+  width: max-content;
+  font-size: min(31vh, 18vw);
+  font-weight: 850;
+  font-stretch: 118%;
+  line-height: 1.2;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+  color: var(--oat);
+  will-change: transform;
+}
+.is-3d canvas {
+  opacity: 0;
+  transition: opacity 0.6s;
+  touch-action: pan-y;
+}
+.is-3d.is-on canvas {
+  opacity: 1;
+}
+.is-3d .big {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: clamp(4.4rem, 12vh, 8rem);
+  width: max-content;
+  max-width: min(19ch, 92vw);
+  translate: -50% 0;
+  text-align: center;
+  pointer-events: none;
+}
+.is-3d .make-list {
+  position: absolute;
+  z-index: 2;
+  left: var(--side);
+  bottom: clamp(4.6rem, 12vh, 7rem);
+  width: min(33vw, 38rem);
+  margin: 0;
+  color: var(--fg, var(--ink));
+  transition: color 0.4s;
+  pointer-events: none;
+}
+.is-3d .make-list > li {
+  grid-area: 1 / 1;
+  align-self: end;
+}
+.is-3d .make-list img {
+  display: none;
+}
+/* The words of one service arrive line by line out of a mask, and leave together. */
+.is-3d .make-list > li > * {
+  opacity: 0;
+  clip-path: inset(0 0 100% 0);
+  transform: translateY(1.6rem);
+  transition:
+    opacity 0.22s,
+    clip-path 0.22s,
+    transform 0.3s;
+}
+.is-3d .make-list > li.is-past > * {
+  transform: translateY(-1.2rem);
+}
+.is-3d .make-list > li.is-on {
+  pointer-events: auto;
+}
+.is-3d .make-list > li.is-on > * {
+  opacity: 1;
+  clip-path: inset(0 -1rem -0.4rem -1rem);
+  transform: none;
+  transition:
+    opacity 0.5s,
+    clip-path 0.7s var(--settle),
+    transform 0.8s var(--settle);
+}
+.is-3d .make-list ul li {
+  translate: -3rem 0;
+  opacity: 0;
+  transition:
+    translate 0.2s,
+    opacity 0.2s;
+}
+.is-3d .is-on ul li {
+  translate: none;
+  opacity: 1;
+  transition:
+    translate 0.7s var(--settle),
+    opacity 0.3s;
+}
+.is-3d .is-on ul li:nth-child(1) {
+  transition-delay: 0.18s;
+}
+.is-3d .is-on ul li:nth-child(2) {
+  transition-delay: 0.27s;
+}
+.is-3d .is-on ul li:nth-child(3) {
+  transition-delay: 0.36s;
+}
+.is-3d .make-list > li.is-on > :nth-child(3) {
+  transition-delay: 0.07s;
+}
+.is-3d .make-list > li.is-on > :nth-child(4) {
+  transition-delay: 0.14s;
+}
+.is-3d .make-list > li.is-on > :nth-child(5) {
+  transition-delay: 0.21s;
+}
+.is-3d .make-tabs {
+  display: flex;
+  max-width: calc(100% - 2 * var(--side) - clamp(7rem, 11vw, 11rem));
+  position: absolute;
+  z-index: 2;
+  left: var(--side);
+  right: var(--side);
+  bottom: clamp(0.8rem, 2.6vh, 1.6rem);
+  gap: clamp(0.6rem, 1.6vw, 1.8rem);
+  color: var(--fg, var(--ink));
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.4s,
+    visibility 0.4s,
+    color 0.4s;
+}
+.is-3d .make-tabs.is-on {
+  opacity: 1;
+  visibility: visible;
+}
+.make-tabs button {
+  position: relative;
+  flex: 1;
+  min-height: 2.8rem;
+  padding: 0.7rem 0 0;
+  text-align: left;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.make-tabs button::before,
+.make-tabs button::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 4px;
+  background: color-mix(in srgb, currentColor 32%, transparent);
+}
+.make-tabs button::after {
+  background: currentColor;
+  transform: scaleX(var(--done, 0));
+  transform-origin: 0 50%;
+}
+.make-tabs button span {
+  display: inline-block;
+  transition: transform 0.45s var(--settle);
+}
+@media (hover: hover) {
+  .make-tabs button:hover span {
+    transform: translateX(0.45rem);
+  }
+}
+.is-3d :is(.make-list, .make-tabs) :focus-visible {
+  outline-color: currentColor;
+}

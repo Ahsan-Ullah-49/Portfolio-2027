@@ -1,0 +1,92 @@
+/* Sheets of colour go over the page when it changes, and after the first loading. */
+.veil {
+  position: fixed;
+  z-index: 80;
+  inset: 0;
+  overflow: clip;
+  visibility: hidden;
+}
+.veil-sheet {
+  position: absolute;
+  top: 0;
+  left: -12vw;
+  width: 124vw;
+  height: 150vh;
+  border-radius: 50% / 20vh;
+  transform: translateY(106vh);
+  will-change: transform;
+}
+.veil-mark {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1.2rem;
+  color: var(--oat);
+  opacity: 0;
+}
+.veil-mark svg {
+  width: clamp(6rem, 11vw, 11rem);
+}
+.veil-word {
+  overflow: hidden;
+  font-size: clamp(2.2rem, 5.4vw, 5.6rem);
+  font-weight: 850;
+  font-stretch: 108%;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+.veil-word i {
+  display: inline-block;
+  font-style: normal;
+}
+.load {
+  position: fixed;
+  z-index: 79;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--ink);
+  color: var(--oat);
+  animation: load-end 0s 9s forwards;
+}
+/* Should the script never start, the page still comes. */
+@keyframes load-end {
+  to {
+    visibility: hidden;
+  }
+}
+.load svg {
+  width: clamp(9rem, 20vw, 19rem);
+  overflow: visible;
+}
+.load-letter {
+  fill: var(--oat);
+  fill-opacity: 0;
+  stroke: var(--oat);
+  stroke-width: 0.9;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.load-leaf {
+  fill: var(--orange);
+  clip-path: inset(0 100% 0 0);
+}
+.load b {
+  position: absolute;
+  right: var(--side);
+  bottom: 0.1em;
+  font-size: clamp(5rem, 15vw, 15rem);
+  font-weight: 900;
+  font-stretch: 84%;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+@media (prefers-reduced-motion: reduce) {
+  .load {
+    display: none;
+  }
+}
