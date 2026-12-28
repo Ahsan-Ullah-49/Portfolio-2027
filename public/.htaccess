@@ -1,0 +1,14 @@
+# For Apache and LiteSpeed hosts such as Hostinger. Other hosts ignore this file and need the same headers in their own settings.
+ErrorDocument 404 /404.html
+# Hidden files such as .env are never served, even if one is uploaded by mistake.
+RedirectMatch 404 "/\.(?!well-known)"
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+  Header always set Content-Security-Policy "frame-ancestors 'none'; object-src 'none'; base-uri 'self'"
+  Header always set Strict-Transport-Security "max-age=31536000" env=HTTPS
+  <FilesMatch "\.(js|css|woff2)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+</IfModule>
