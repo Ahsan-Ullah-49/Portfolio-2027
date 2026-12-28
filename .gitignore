@@ -1,0 +1,16 @@
+node_modules
+.next
+out
+*.tsbuildinfo
+next-env.d.ts
+.env*
+!.env.example
+.playwright-cli
+.vercel
+*.log
+*.tmp.*
+# Older versions and pictures of clients who have not agreed yet. They stay on this computer.
+_old
+
+# Written by the Next.js command line tool on this computer
+AGENTS.md

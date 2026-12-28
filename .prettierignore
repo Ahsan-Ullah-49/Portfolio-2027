@@ -1,0 +1,8 @@
+node_modules
+.next
+out
+_old
+public
+package-lock.json
+agent/knowledge.txt
+cv
