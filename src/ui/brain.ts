@@ -1,9 +1,12 @@
 import { brief, opening, questions, skills, START, topics, type Act, type Answer } from "@/data/agent";
 
 export type Line = { who: "me" | "you"; text: string; chips?: string[]; acts?: Act[] };
-const URL_ = (process.env.NEXT_PUBLIC_AGENT_URL ?? "").replace(/\/$/, "");
-/** True when the site was built with the address of the back end. */
-export const hasServer = !!URL_;
+const clean = (url = "") => url.replace(/\/$/, "");
+const CHAT = clean(process.env.NEXT_PUBLIC_AGENT_URL);
+// The form can be online before the agent is.
+const MAIL = clean(process.env.NEXT_PUBLIC_MAIL_URL || process.env.NEXT_PUBLIC_AGENT_URL);
+/** True when the site was built with the address of the agent. */
+export const hasServer = !!CHAT;
 
 const plain = (t: string) =>
   t
@@ -154,7 +157,7 @@ export async function askServer(lines: Line[]): Promise<Answer> {
   // The talk must begin with the visitor and take turns, so the opening line stays out.
   const talk = lines.slice(lines.findIndex((l) => l.who === "you")).slice(-19);
   if (talk[0].who === "me") talk.shift();
-  const res = await fetch(`${URL_}/chat`, {
+  const res = await fetch(`${CHAT}/chat`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     credentials: "omit",
@@ -181,9 +184,9 @@ export async function sendMail(letter: {
   need: string;
   site: string;
 }) {
-  if (!URL_) return false;
+  if (!MAIL) return false;
   try {
-    const res = await fetch(`${URL_}/mail`, {
+    const res = await fetch(`${MAIL}/mail`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       credentials: "omit",

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { after, before, mock, test } from "node:test";
 import { makeMail, readMail } from "./mail.mjs";
 import { makeApp, makeLimits, readTalk, visitor } from "./server.mjs";
+import { readSettings } from "./settings.mjs";
 
 const facts = "Projects: [LYNORM](https://example.test/work/lynorm/)";
 const origin = "http://localhost:4500";
@@ -295,4 +296,36 @@ test("addresses are forgotten after a day without any visit, and a cut emoji sta
   assert.equal(allow("a"), true);
   mock.timers.reset();
   assert.ok(readMail({ ...form, name: `${"a".repeat(79)}\u{1F600}` }).name.isWellFormed());
+});
+
+test("answers under /api/agent too, and nowhere else", async () => {
+  script = [say("Hello.")];
+  const res = await fetch(`${main.url}/api/agent/chat`, {
+    method: "POST",
+    headers: { "content-type": "application/json", origin },
+    body: JSON.stringify(hi),
+  });
+  assert.equal(res.status, 200);
+  assert.equal((await fetch(`${main.url}/api/agent/health`)).status, 200);
+  assert.equal((await fetch(`${main.url}/api/agentchat`)).status, 404);
+  assert.equal((await fetch(`${main.url}/x/api/agent/health`)).status, 404);
+});
+
+test("on Vercel only the addresses of the site itself may ask", () => {
+  const at = readSettings({
+    VERCEL: "1",
+    VERCEL_PROJECT_PRODUCTION_URL: "site.example.test",
+    VERCEL_URL: "site-abc.example.test",
+    NEXT_PUBLIC_SITE_URL: "https://site.example.test/",
+  });
+  assert.deepEqual(at.origins, ["https://site.example.test", "https://site-abc.example.test"]);
+  assert.equal(at.proxied, true);
+  assert.equal(readSettings({ VERCEL: "1", BEHIND_PROXY: "0" }).proxied, false);
+  const home = readSettings({});
+  assert.deepEqual(home.origins, ["http://localhost:4500", "http://127.0.0.1:4500"]);
+  assert.equal(home.proxied, false);
+  assert.equal(home.host, "127.0.0.1");
+  assert.deepEqual(readSettings({ ALLOWED_ORIGINS: "https://a.example.test" }).origins, [
+    "https://a.example.test",
+  ]);
 });

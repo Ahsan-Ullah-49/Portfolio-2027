@@ -1,11 +1,8 @@
-// What the agent knows and what it can do. The facts come from `knowledge.txt`, which the site build writes from the site's own data.
-import { readFileSync } from "node:fs";
-import path from "node:path";
+// What the agent knows and what it can do. The facts come from `knowledge.mjs`, which the site build writes from the site's own data.
 
 export const MODEL = process.env.AGENT_MODEL || "claude-opus-5-6";
 const ROUNDS = 3;
 
-export const loadFacts = () => readFileSync(path.join(import.meta.dirname, "knowledge.txt"), "utf8");
 const pages = [
   "/contact/",
   "/web-development/",

@@ -1,9 +1,7 @@
 // The back end of the site. The agent sends the talk here, and this service asks Claude. The contact form sends its message here, and it goes to the inbox. The keys stay on this machine.
 import { createServer } from "node:http";
-import { pathToFileURL } from "node:url";
-import Anthropic from "@anthropic-ai/sdk";
-import { loadFacts, makeBrain } from "./brain.mjs";
-import { makeMail, readMail } from "./mail.mjs";
+import { makeBrain } from "./brain.mjs";
+import { readMail } from "./mail.mjs";
 
 const BODY = 24_000,
   TURNS = 20,
@@ -103,7 +101,8 @@ export function makeApp({
       });
       res.end(data === undefined ? undefined : JSON.stringify(data));
     };
-    const path = (req.url ?? "").split("?")[0];
+    // On Vercel the service lives under the address of the site, and it gets the whole path.
+    const path = (req.url ?? "").split("?")[0].replace(/^\/api\/agent(?=\/)/, "");
     if (path === "/health" && req.method === "GET") return send(200, { live: !!client, mail: !!mail });
     const letter = path === "/mail";
     if (path !== "/chat" && !letter) return send(404, { error: "not found" });
@@ -147,7 +146,7 @@ export function makeApp({
     busy[room]++;
     open.set(who, mine + 1);
     const stop = new AbortController(),
-      clock = setTimeout(() => stop.abort(), letter ? 15_000 : 40_000);
+      clock = setTimeout(() => stop.abort(), letter ? 15_000 : 35_000);
     res.on("close", () => stop.abort());
     try {
       if (letter) {
@@ -170,40 +169,4 @@ export function makeApp({
   server.headersTimeout = 10_000;
   server.maxConnections = 200;
   return server;
-}
-
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const env = process.env,
-    number = (v, or) => (Number(v) > 0 ? Number(v) : or);
-  const port = number(env.PORT, 4700),
-    host = env.HOST || "127.0.0.1";
-  const origins = (env.ALLOWED_ORIGINS || "http://localhost:4500,http://127.0.0.1:4500")
-    .split(",")
-    .map((o) => o.trim())
-    .filter(Boolean);
-  const client = env.ANTHROPIC_API_KEY ? new Anthropic({ timeout: 25_000, maxRetries: 1 }) : null;
-  const mail =
-    env.RESEND_API_KEY && env.MAIL_TO
-      ? makeMail({
-          key: env.RESEND_API_KEY,
-          to: env.MAIL_TO,
-          from: env.MAIL_FROM || "Portfolio <onboarding@resend.dev>",
-        })
-      : null;
-  makeApp({
-    client,
-    mail,
-    facts: loadFacts(),
-    origins,
-    proxied: env.BEHIND_PROXY === "1",
-    limits: {
-      minute: number(env.PER_MINUTE, 8),
-      day: number(env.PER_DAY, 60),
-      total: number(env.TOTAL_PER_DAY, 100),
-    },
-  }).listen(port, host, () =>
-    console.log(
-      `Agent on http://${host}:${port}, ${client ? "connected to Claude" : "no Claude key yet"}, ${mail ? "mail is on" : "no mail key yet"}. See README.md`,
-    ),
-  );
 }

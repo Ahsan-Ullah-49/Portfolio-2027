@@ -4,5 +4,5 @@ out
 _old
 public
 package-lock.json
-agent/knowledge.txt
+agent/knowledge.mjs
 cv
