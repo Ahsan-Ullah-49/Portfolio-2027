@@ -52,7 +52,7 @@ export function Veil({ ways }: { ways: RefObject<VeilWays | null> }) {
         .set(el, { visibility: "visible" })
         .set(all, { ...rest, visibility: "inherit" })
         .to(all, { ...over, duration: time, stagger: gap, ease: "travel" });
-    const lift = (wait = 0.32, time = 0.8) => {
+    const lift = (wait = 0.32) => {
       if (busy)
         gsap
           .timeline({
@@ -67,7 +67,7 @@ export function Veil({ ways }: { ways: RefObject<VeilWays | null> }) {
             { y: "-40vh", autoAlpha: 0, duration: 0.5, ease: "power2.in" },
             Math.max(0, wait - 0.07),
           )
-          .to(last, { ...gone, duration: time, ease: "travel" }, wait);
+          .to(last, { ...gone, duration: 0.8, ease: "travel" }, wait);
     };
     ways.current = {
       cover: (href) =>
@@ -103,15 +103,13 @@ export function Veil({ ways }: { ways: RefObject<VeilWays | null> }) {
 
     // The first visit.
     const box = load.current!;
-    // On a slow line the style sheet has shown the page by now (`load-end`), so nothing goes over it again.
-    if (calm() || performance.now() > 5000) {
+    if (calm()) {
       box.remove();
       free();
       return () => {
         ways.current = null;
       };
     }
-    box.style.animation = "none";
     scroller.lenis?.stop();
     const num = box.querySelector("b")!,
       ink = box.querySelector<SVGPathElement>(".load-letter")!,
@@ -123,14 +121,18 @@ export function Veil({ ways }: { ways: RefObject<VeilWays | null> }) {
     const bump = (v: number) => {
         aim = Math.max(aim, v);
       },
+      whole = () => {
+        bump(hero && !hero.matches(".is-on, .is-plain") ? 70 : 100);
+      },
       live = () => bump(100);
-    // The letters are enough for a page. The pictures further down come in their own time, only the room of the first page is worth a wait.
-    void document.fonts.ready.then(() => bump(hero && !hero.matches(".is-on, .is-plain") ? 70 : 100));
+    void document.fonts.ready.then(() => bump(48));
+    if (document.readyState === "complete") whole();
+    else window.addEventListener("load", whole, { once: true });
     window.addEventListener("hero-live", live);
-    // Nobody waits longer than this, whatever is still on its way. The time that the page needed to arrive counts too.
-    const limit = window.setTimeout(live, Math.max(500, 1700 - performance.now()));
+    // Nobody waits longer than this, whatever is still on its way.
+    const limit = window.setTimeout(live, 4200);
     const tick = (_: number, ms: number) => {
-      now += Math.min(aim - now, Math.max(1.5, (aim - now) * 0.14) * Math.min(3, ms / 16.7));
+      now += Math.min(aim - now, Math.max(0.2, (aim - now) * 0.075) * Math.min(3, ms / 16.7));
       num.textContent = String(Math.round(now)).padStart(2, "0");
       // First the letter is drawn, then its colour fills it, and the orange stroke is pulled through it from left to right. The logo is whole at 100.
       ink.style.strokeDashoffset = String(1 - part(now, 0, 62));
@@ -146,20 +148,21 @@ export function Veil({ ways }: { ways: RefObject<VeilWays | null> }) {
       gsap.set(".veil-mark", { autoAlpha: 0 });
       gsap
         .timeline()
-        .to(logo, { scale: 1.07, duration: 0.14, ease: "power2.out" })
-        .to(logo, { scale: 1, duration: 0.3, ease: "back.out(2.6)" })
-        .add(rise(gsap.timeline(), 0.5, 0.05), 0.18)
+        .to(logo, { scale: 1.07, duration: 0.24, ease: "power2.out" })
+        .to(logo, { scale: 1, duration: 0.4, ease: "back.out(2.6)" })
+        .add(rise(gsap.timeline(), 0.72, 0.09), 0.62)
         .set(box, { display: "none" })
         .call(() => {
           free();
           busy = true;
-          lift(0, 0.56);
+          lift(0);
         });
     };
     gsap.ticker.add(tick);
     return () => {
       clearTimeout(limit);
       gsap.ticker.remove(tick);
+      window.removeEventListener("load", whole);
       window.removeEventListener("hero-live", live);
       ways.current = null;
     };
