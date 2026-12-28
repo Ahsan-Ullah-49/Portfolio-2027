@@ -49,9 +49,9 @@
   place-items: center;
   background: var(--ink);
   color: var(--oat);
-  animation: load-end 0s 9s forwards;
+  animation: load-end 0s 5s forwards;
 }
-/* Should the script never start, the page still comes. */
+/* Should the script be late or never start, the page still comes. `Veil.tsx` knows the 5 seconds. */
 @keyframes load-end {
   to {
     visibility: hidden;
