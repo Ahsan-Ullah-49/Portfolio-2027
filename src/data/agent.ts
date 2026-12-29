@@ -7,13 +7,43 @@ import tiles from "./tiles.json";
 import { tools } from "./tools";
 import { work } from "./work";
 
-/** Things the agent can put on the screen beside its words. The back end in `agent/` returns the same three. */
+/** Things the agent can put on the screen beside its words. The back end in `agent/` returns the same ones. */
 export type Act =
   | { kind: "project"; slug: string }
   | { kind: "page"; path: string }
-  | { kind: "message"; name: string; need: string };
+  | { kind: "message"; name: string; need: string }
+  | { kind: "call"; about: string }
+  | { kind: "game"; game: GameName }
+  | { kind: "move"; move: MoveName };
+export type GameName = keyof typeof gameNames;
+export type MoveName = keyof typeof moveNames;
 export type Answer = { text: string; chips?: string[]; acts?: Act[] };
 
+export const gameNames = {
+  chess: "Chess",
+  race: "Car race",
+  hands: "Rock paper scissors",
+  bugs: "Bug hunt",
+  three: "Three in a row",
+} as const;
+/** Every one of them is an act in `three/robot/acts.ts`. */
+export const moveNames = {
+  dance: "Dance",
+  five: "High five",
+  flip: "Flip",
+  walk: "Moonwalk",
+  skate: "Skate",
+  umbrella: "Fly",
+  snow: "Snowball",
+  juggle: "Juggle",
+  drink: "Drink tea",
+  music: "Music",
+  love: "Hug",
+  hop: "Jump",
+  spin: "Spin",
+  bow: "Bow",
+  wave: "Wave",
+} as const;
 export const pageNames: Record<string, string> = {
   "/contact/": "Open the contact page",
   "/web-development/": "See web development",
@@ -49,6 +79,20 @@ export const topics: Topic[] = [
     k: ["thanks", "thank you", "shukria", "great", "nice", "perfect"],
     text: "You are welcome. If you are ready, I can write your message to Ahsan.",
     chips: [START],
+  },
+  {
+    k: [
+      "book a call",
+      "call me",
+      "phone call",
+      "video call",
+      "meeting",
+      "talk to ahsan",
+      "speak to ahsan",
+      "zoom",
+    ],
+    text: "Pick a day and a time here. Ahsan confirms it himself.",
+    acts: [{ kind: "call", about: "" }],
   },
   {
     k: ["bye", "goodbye", "khuda hafiz", "allah hafiz"],
@@ -112,13 +156,13 @@ export const topics: Topic[] = [
       "website banwani",
     ],
     text: s("Business websites"),
-    acts: [project("food-point")],
+    acts: [project("cheezious-3d")],
     chips: [START, "How much does a website cost?"],
   },
   {
     k: ["3d", "3d website", "3d websites", "three.js", "threejs", "webgl", "motion", "animation"],
-    text: "Yes, this is what he likes most. This whole site is one example. LYNORM is another, with 3D on the first screen. Slow computers get a simple version, so nobody sees an empty page.",
-    acts: [project("lynorm")],
+    text: "Yes, this is what he likes most. This whole site is one example. Cheezious 3D, Bus Karo and Chaap Shoes are three more, and you can play with all of them. Slow computers get a simple version, so nobody sees an empty page.",
+    acts: [project("cheezious-3d"), project("bus-karo-3d"), project("chaap-shoes-3d")],
     chips: [START],
   },
   {

@@ -217,10 +217,39 @@
   display: flex;
   align-items: center;
   gap: 0.4rem;
-  padding: 0.95rem 0.7rem 1.05rem 1.25rem;
+  min-height: 5rem;
+  padding: 0.7rem 0.7rem 0.75rem 1.1rem;
   background: var(--navy);
   color: var(--oat);
   border-radius: 1.2rem 1.2rem 0 0;
+}
+/* Three bars that turn into an arrow when something lies over the talk. */
+.agent-top .agent-burger {
+  align-content: center;
+  gap: 0.3rem;
+  margin-left: -0.55rem;
+}
+.agent-burger i {
+  width: 1.35rem;
+  height: 0.18rem;
+  border-radius: 1rem;
+  background: currentColor;
+  transition:
+    transform 0.5s var(--settle),
+    width 0.5s var(--settle);
+}
+.agent-burger i:nth-child(2) {
+  width: 1rem;
+  justify-self: start;
+}
+.is-back i:nth-child(2) {
+  width: 1.35rem;
+}
+.is-back i:nth-child(1) {
+  transform: translate(-0.3rem, 0.17rem) rotate(-40deg) scaleX(0.55);
+}
+.is-back i:nth-child(3) {
+  transform: translate(-0.3rem, -0.17rem) rotate(40deg) scaleX(0.55);
 }
 .agent-top p {
   flex: 1;
@@ -250,13 +279,6 @@
 .agent-top svg {
   width: 1.15rem;
 }
-.agent-top .agent-new {
-  padding: 0 0.85rem;
-  background: #31437f;
-  font-size: 0.9rem;
-  font-weight: 700;
-  white-space: nowrap;
-}
 .agent-top {
   position: relative;
   z-index: 1;
@@ -277,13 +299,13 @@
 .agent-first {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 0.75rem;
+  gap: 0.6rem;
 }
 .agent-first button {
   display: grid;
   align-content: end;
-  min-height: 7rem;
-  padding: 0.9rem;
+  min-height: 5.6rem;
+  padding: 0.75rem 0.85rem;
   border-radius: 1.1rem 1.1rem 1.1rem 0.3rem;
   background: var(--c);
   color: var(--ink);
@@ -429,42 +451,137 @@
   }
 }
 .talk-letter {
+  display: grid;
+  gap: 0.75rem;
   width: 100%;
   padding: 1rem;
-  border-radius: 0.3rem;
+  border-radius: 0.3rem 1.1rem 1.1rem;
   background: #fbf7f0;
   box-shadow: 0 0.22rem 0 #cfc5b4;
   transform-origin: 50% 0;
 }
-.talk-letter p {
-  font-size: 0.97rem;
+.talk-letter > b {
+  font-size: 1.15rem;
+  font-weight: 850;
+  letter-spacing: -0.02em;
 }
-.talk-letter div {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-  margin-top: 0.9rem;
+.talk-letter.is-sent {
+  background: #5fd38c;
+  box-shadow: 0 0.22rem 0 #2f8f56;
 }
-.talk-letter a {
-  padding: 0.55rem 0.95rem;
+.card-field {
+  display: grid;
+  gap: 0.25rem;
+}
+.card-field label {
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+.card-field :is(input, textarea) {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.55rem 0.75rem;
+  border: 2px solid #b3a896;
+  border-radius: 0.55rem;
+  background: #fff9ef;
+  color: var(--ink);
+  font: inherit;
+  font-size: max(1rem, 16px);
+  resize: vertical;
+}
+.card-field [aria-invalid="true"] {
+  border-color: #b3261e;
+}
+.talk-letter [role="alert"] {
+  color: #a11d16;
+  font-size: 0.92rem;
+  font-weight: 650;
+}
+.talk-letter > button,
+.card-links a {
+  display: grid;
+  place-items: center;
+  min-height: 2.8rem;
+  padding: 0.4rem 0.95rem;
   border-radius: 0.6rem;
   background: var(--orange);
   color: var(--ink);
-  font-weight: 700;
+  font-weight: 750;
   text-decoration: none;
   box-shadow: 0 0.22rem 0 var(--deep);
   transition:
     transform 0.15s,
     box-shadow 0.15s;
 }
-.talk-letter a + a {
+.talk-letter > button:disabled {
+  opacity: 0.6;
+}
+.card-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.card-links a + a {
   background: var(--navy);
   color: var(--oat);
   box-shadow: 0 0.22rem 0 #0d1430;
 }
-.talk-letter a:active {
+:is(.talk-letter > button, .card-links a):active {
   transform: translateY(0.18rem);
   box-shadow: 0 0.04rem 0 var(--deep);
+}
+/* The call: days in a row that can be moved sideways, and the times under them. */
+.call-days {
+  display: flex;
+  gap: 0.4rem;
+  margin-inline: -1rem;
+  padding: 0 1rem 0.35rem;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #b9ae9d transparent;
+}
+.call-days button {
+  flex: none;
+  min-width: 4.1rem;
+  min-height: 3.4rem;
+  padding: 0.3rem 0.6rem;
+  border-radius: 0.6rem;
+  background: var(--oat-2);
+  font-weight: 800;
+  line-height: 1.2;
+}
+.call-days small {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+.call-times {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5.1rem, 1fr));
+  gap: 0.35rem;
+  max-height: 11.5rem;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.call-times button {
+  min-height: 2.5rem;
+  border-radius: 0.5rem;
+  background: var(--oat-2);
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+:is(.call-days, .call-times, .menu-keys, .g-switch) button[aria-pressed="true"] {
+  background: var(--navy);
+  color: var(--oat);
+}
+.call-zone {
+  font-size: 0.9rem;
+  color: #4d5162;
+}
+@media (hover: hover) {
+  :is(.call-days, .call-times) button:not([aria-pressed="true"]):hover {
+    background: #cfc3b0;
+  }
 }
 .talk-wait {
   display: flex;
@@ -534,53 +651,13 @@
 .agent-play button:active {
   transform: scale(0.94);
 }
-.agent-play .agent-sound {
-  background: none;
-  color: var(--ink);
-  box-shadow: inset 0 0 0 2px #b9ae9d;
-}
-.agent-game {
-  display: grid;
-  gap: 0.7rem;
-  padding: 0.9rem 1rem 1.05rem;
-  border-radius: 1rem;
-  background: var(--navy);
-  color: var(--oat);
-}
-.agent-game p {
-  font-weight: 700;
-  line-height: 1.35;
-}
-.agent-game div {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.5rem;
-}
-.agent-game button {
-  min-height: 2.75rem;
-  border-radius: 0.6rem;
+.agent-play .is-games {
   background: var(--orange);
   color: var(--ink);
-  font-size: 0.95rem;
-  font-weight: 800;
-  box-shadow: 0 0.2rem 0 var(--deep);
-  transition: transform 0.12s;
-}
-.agent-game button:active {
-  transform: translateY(0.16rem);
-}
-.agent-game button:disabled {
-  opacity: 0.55;
 }
 @media (hover: hover) {
-  .agent-play button:hover {
+  .agent-play button:not(.is-games):hover {
     background: #31437f;
-  }
-  .agent-play .agent-sound:hover {
-    background: var(--oat-2);
-  }
-  .agent-game button:not(:disabled):hover {
-    background: #ff8a4c;
   }
 }
 .agent-form {
@@ -633,4 +710,134 @@
 }
 .agent-box:focus-visible {
   outline: none;
+}
+
+/* The menu and the games lie over the talk, under the head of the box. */
+.agent-page {
+  position: absolute;
+  inset: 5rem 0 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  padding: 1.1rem;
+  border-radius: 0 0 1.5rem 1.5rem;
+  background: var(--oat);
+  scrollbar-width: thin;
+  scrollbar-color: #b9ae9d transparent;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .agent-page {
+    animation: page-in 0.55s var(--settle);
+  }
+  @keyframes page-in {
+    from {
+      clip-path: inset(0 100% 0 0);
+      transform: translateX(-1.4rem);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+}
+.agent-menu h3 {
+  margin: 1.25rem 0 0.55rem;
+  font-size: 1.05rem;
+  font-weight: 850;
+  letter-spacing: -0.015em;
+}
+.agent-menu h3:first-child {
+  margin-top: 0;
+}
+.menu-talk {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+.menu-talk button {
+  min-height: 3rem;
+  padding: 0.5rem 0.8rem;
+  border-radius: 0.7rem;
+  background: #fbf7f0;
+  box-shadow: 0 0.2rem 0 #cfc5b4;
+  font-weight: 750;
+  text-align: left;
+}
+.menu-talk button:first-child {
+  background: var(--orange);
+  box-shadow: 0 0.2rem 0 var(--deep);
+}
+.menu-games {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0.5rem;
+}
+.menu-games button {
+  grid-column: span 2;
+  display: grid;
+  justify-items: start;
+  align-content: space-between;
+  gap: 0.4rem;
+  min-height: 5.6rem;
+  padding: 0.7rem;
+  border-radius: 0.8rem;
+  background: var(--navy);
+  color: var(--oat);
+  font-size: 0.95rem;
+  font-weight: 750;
+  line-height: 1.15;
+  text-align: left;
+}
+.menu-games button:nth-child(-n + 2) {
+  grid-column: span 3;
+}
+.menu-games svg {
+  width: 2.3rem;
+  fill: none;
+  stroke: var(--orange);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.45s var(--settle);
+}
+.menu-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.menu-keys button {
+  min-height: 2.5rem;
+  padding: 0 0.8rem;
+  border-radius: 0.55rem;
+  background: var(--oat-2);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+:is(.menu-talk, .menu-games, .menu-keys) button {
+  transition:
+    transform 0.15s,
+    background-color 0.25s;
+}
+:is(.menu-talk, .menu-games, .menu-keys) button:active {
+  transform: scale(0.96);
+}
+@media (hover: hover) {
+  .menu-games button:hover {
+    background: #31437f;
+  }
+  .menu-games button:hover svg {
+    transform: rotate(-8deg) scale(1.12);
+  }
+  .menu-keys button:not([aria-pressed="true"]):hover {
+    background: #cfc3b0;
+  }
+  .menu-talk button:not(:first-child):hover {
+    background: #fff;
+  }
+}
+.agent-top b {
+  white-space: nowrap;
+}
+@media (max-width: 420px) {
+  .agent-box:has(.g-hands) .agent-top b {
+    font-size: 1.2rem;
+  }
 }

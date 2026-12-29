@@ -1,10 +1,24 @@
-import { brief, opening, questions, skills, START, topics, type Act, type Answer } from "@/data/agent";
+import {
+  brief,
+  gameNames,
+  moveNames,
+  opening,
+  pageNames,
+  questions,
+  skills,
+  START,
+  topics,
+  type Act,
+  type Answer,
+} from "@/data/agent";
 
 export type Line = { who: "me" | "you"; text: string; chips?: string[]; acts?: Act[] };
 const clean = (url = "") => url.replace(/\/$/, "");
 const CHAT = clean(process.env.NEXT_PUBLIC_AGENT_URL);
 // The form can be online before the agent is.
 const MAIL = clean(process.env.NEXT_PUBLIC_MAIL_URL || process.env.NEXT_PUBLIC_AGENT_URL);
+/** True when messages can go out from the page itself. */
+export const hasMail = !!MAIL;
 /** True when the site was built with the address of the agent. */
 export const hasServer = !!CHAT;
 
@@ -148,10 +162,30 @@ const okAct = (a: unknown): a is Act => {
   return (
     !!x &&
     ((x.kind === "project" && typeof x.slug === "string") ||
-      (x.kind === "page" && typeof x.path === "string") ||
-      (x.kind === "message" && typeof x.name === "string" && typeof x.need === "string"))
+      (x.kind === "page" && typeof x.path === "string" && Object.hasOwn(pageNames, x.path)) ||
+      (x.kind === "message" && typeof x.name === "string" && typeof x.need === "string") ||
+      (x.kind === "call" && typeof x.about === "string") ||
+      (x.kind === "game" && typeof x.game === "string" && Object.hasOwn(gameNames, x.game)) ||
+      (x.kind === "move" && typeof x.move === "string" && Object.hasOwn(moveNames, x.move)))
   );
 };
+/** A talk that was kept in the browser. Another version of the site may have written it, so every part is checked. */
+export function readLines(kept: string | null): Line[] {
+  const all: unknown = JSON.parse(kept || "[]");
+  if (!Array.isArray(all)) return [];
+  return all.flatMap((l) =>
+    typeof l?.text === "string" && (l.who === "me" || l.who === "you")
+      ? [
+          {
+            who: l.who,
+            text: l.text,
+            chips: Array.isArray(l.chips) ? l.chips.filter((c: unknown) => typeof c === "string") : undefined,
+            acts: Array.isArray(l.acts) ? l.acts.filter(okAct) : undefined,
+          },
+        ]
+      : [],
+  );
+}
 /** Asks the back end. Throws when it does not answer, and the caller goes on with the prepared answers. */
 export async function askServer(lines: Line[]): Promise<Answer> {
   // The talk must begin with the visitor and take turns, so the opening line stays out.
@@ -176,13 +210,18 @@ export async function askServer(lines: Line[]): Promise<Answer> {
   return { text: data.reply, acts: Array.isArray(data.acts) ? data.acts.filter(okAct).slice(0, 3) : [] };
 }
 
-/** Sends the contact form to the back end. False means that it was not sent, and the caller offers the mail app. */
+/** Sends the contact form, or a card of the talk, to the back end. False means that it was not sent, and the caller offers the mail app. */
 export async function sendMail(letter: {
   name: string;
-  email: string;
+  email?: string;
+  /** An email or a phone number, from a card. */
+  contact?: string;
   kind: string;
   need: string;
   site: string;
+  /** Only for a call: the moment, and the time zone of the visitor. */
+  at?: string;
+  zone?: string;
 }) {
   if (!MAIL) return false;
   try {
