@@ -7,7 +7,7 @@ const vercel = () => {
   if (!env.VERCEL) return {};
   return {
     ...(host && !env.NEXT_PUBLIC_SITE_URL && { NEXT_PUBLIC_SITE_URL: `https://${host}` }),
-    ...(env.ANTHROPIC_API_KEY && !env.NEXT_PUBLIC_AGENT_URL && { NEXT_PUBLIC_AGENT_URL: "/api/agent" }),
+    ...(env.GEMINI_API_KEY && !env.NEXT_PUBLIC_AGENT_URL && { NEXT_PUBLIC_AGENT_URL: "/api/agent" }),
     ...(env.RESEND_API_KEY &&
       env.MAIL_TO &&
       !env.NEXT_PUBLIC_MAIL_URL && { NEXT_PUBLIC_MAIL_URL: "/api/agent" }),

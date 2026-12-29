@@ -1,4 +1,4 @@
-// The back end of the site. The agent sends the talk here, and this service asks Claude. The contact form sends its message here, and it goes to the inbox. The keys stay on this machine.
+// The back end of the site. The agent sends the talk here, and this service asks Gemini. The contact form and the cards of the agent send their messages here, and they go to Ahsan. The keys stay on this machine.
 import { createServer } from "node:http";
 import { makeBrain } from "./brain.mjs";
 import { readMail } from "./mail.mjs";
@@ -72,13 +72,26 @@ export function visitor(req, proxied) {
     .join(":");
 }
 
+/** Google allows its free service only for visitors outside of these countries: the European Economic Area, Switzerland and the United Kingdom. */
+const PAID_ONLY = new Set(
+  "AT BE BG HR CY CZ DK EE FI FR DE GR HU IS IE IT LV LI LT LU MT NL NO PL PT RO SK SI ES SE CH GB".split(
+    " ",
+  ),
+);
+
+/** The words of the visitor are never written to the log. */
+const note = (e) =>
+  console.error(`${new Date().toISOString()} ${e?.name ?? "Error"} ${e?.status ?? ""} ${e?.code ?? ""}`);
+
 export function makeApp({
-  client,
+  ask,
   facts,
+  paid = false,
   origins,
   proxied = false,
   limits = { minute: 8, day: 60, total: 100 },
   mail = null,
+  alert = null,
   mailLimits = { minute: 2, day: 6, total: 60 },
 }) {
   const think = makeBrain(facts),
@@ -103,7 +116,7 @@ export function makeApp({
     };
     // On Vercel the service lives under the address of the site, and it gets the whole path.
     const path = (req.url ?? "").split("?")[0].replace(/^\/api\/agent(?=\/)/, "");
-    if (path === "/health" && req.method === "GET") return send(200, { live: !!client, mail: !!mail });
+    if (path === "/health" && req.method === "GET") return send(200, { live: !!ask, mail: !!mail });
     const letter = path === "/mail";
     if (path !== "/chat" && !letter) return send(404, { error: "not found" });
     if (!ok) return send(403, { error: "origin" });
@@ -119,7 +132,10 @@ export function makeApp({
     }
     if (req.method !== "POST") return send(405, { error: "method" });
     if (!/^application\/json\b/i.test(req.headers["content-type"] ?? "")) return send(415, { error: "type" });
-    if (!(letter ? mail : client)) return send(503, { error: "no key" });
+    if (!(letter ? mail : ask)) return send(503, { error: "no key" });
+    // Only Vercel's own header counts. The site then answers with its prepared texts.
+    if (!letter && !paid && proxied && PAID_ONLY.has(String(req.headers["x-vercel-ip-country"] ?? "")))
+      return send(451, { error: "region" });
     let data;
     try {
       const parts = [];
@@ -150,12 +166,15 @@ export function makeApp({
     res.on("close", () => stop.abort());
     try {
       if (letter) {
+        // The mail is the one that counts. The message on the phone only says that it is there.
+        // Spam gets a mark in the mail and no message, because messages can cost money.
+        const phone = talk.odd ? null : alert?.(talk, stop.signal).catch((e) => note(e));
         await mail(talk, stop.signal);
+        await phone;
         send(200, { sent: true });
-      } else send(200, await think(client, talk, stop.signal));
+      } else send(200, await think(ask, talk, stop.signal));
     } catch (e) {
-      // The words of the visitor are never written to the log.
-      console.error(`${new Date().toISOString()} ${e?.name ?? "Error"} ${e?.status ?? ""}`);
+      note(e);
       send(502, { error: "no answer" });
     } finally {
       clearTimeout(clock);

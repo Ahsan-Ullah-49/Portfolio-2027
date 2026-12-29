@@ -7,6 +7,10 @@ export function readSettings(env) {
         .split(",")
         .map((o) => o.trim().replace(/\/$/, ""))
         .filter(Boolean);
+  const from = env.WHATSAPP_PHONE_ID,
+    token = env.WHATSAPP_TOKEN,
+    to = env.WHATSAPP_TO,
+    template = env.WHATSAPP_TEMPLATE;
   const own = vercel
     ? [env.VERCEL_PROJECT_PRODUCTION_URL, env.VERCEL_BRANCH_URL, env.VERCEL_URL]
         .filter(Boolean)
@@ -20,9 +24,16 @@ export function readSettings(env) {
     origins: [...new Set(vercel ? [...own, ...site, ...named] : named.length ? named : own)],
     // Vercel writes the address of the visitor itself and throws away what the visitor sent.
     proxied: env.BEHIND_PROXY ? env.BEHIND_PROXY === "1" : vercel,
+    // With billing switched on at Google, visitors from Europe may use the agent too.
+    paid: env.GEMINI_PAID === "1",
+    models: list(env.AGENT_MODEL),
+    whatsapp:
+      from && token && to && template
+        ? { from, token, to, template, language: env.WHATSAPP_LANGUAGE || "en" }
+        : null,
     limits: {
       minute: number(env.PER_MINUTE, 8),
-      day: number(env.PER_DAY, 60),
+      day: number(env.PER_DAY, 40),
       total: number(env.TOTAL_PER_DAY, 100),
     },
   };
