@@ -18,6 +18,14 @@ const BODY = [
   "caps",
   "lookX",
   "lookY",
+  "brolly",
+  "cup",
+  "board",
+  "shades",
+  "ball",
+  "ballX",
+  "ballY",
+  "ballZ",
 ] as const;
 export const names = [
   ...BODY,
@@ -43,7 +51,7 @@ export class Pose {
   eyes: Eye = "dot";
   mouth: Mouth = "smile";
   open = 0;
-  blush = 0.7;
+  blush = 0.9;
   /** The height around which `tip` and `lean` turn the whole robot. */
   pivot = 0;
   wink = 0;
@@ -56,7 +64,7 @@ export class Pose {
     this.eyes = "dot";
     this.mouth = "smile";
     this.open = this.pivot = this.wink = 0;
-    this.blush = 0.7;
+    this.blush = 0.9;
     return this;
   }
   /** Changes some of the body numbers. */

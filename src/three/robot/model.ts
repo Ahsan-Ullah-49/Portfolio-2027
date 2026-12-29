@@ -3,6 +3,7 @@ import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeom
 import { leaf, letter } from "@/ui/Mark";
 import { face } from "../kit";
 import { makeFace } from "./face";
+import { makeProps } from "./props";
 
 /*
  * Enter, the robot of the site. One unit is about a third of his height and his soles stand on y = 0.
@@ -254,7 +255,23 @@ export function makeModel() {
     });
   const spring = add(antenna, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(turns), 150, 0.02, 7), steel);
   const cap = group(antenna, 0, 0.38, 0);
-  add(cap, capShape(0.42), orange);
+  // Its own paint, because the key lights up when he thinks and talks.
+  const lamp = paint("#ff6420");
+  lamp.emissive.set("#ff7a1f");
+  lamp.emissiveIntensity = 0;
+  add(cap, capShape(0.44), lamp);
+  // Rings that run away from the key when it is pressed, like a signal.
+  const rings = [0, 1].map(() => {
+    const o = add(
+      antenna,
+      new THREE.TorusGeometry(0.36, 0.022, 8, 48),
+      new THREE.MeshBasicMaterial({ color: "#ffb469", transparent: true, depthWrite: false }),
+      0,
+      0.38,
+    );
+    o.visible = false;
+    return o;
+  });
   add(
     cap,
     enterSign(0.075).rotateX(-Math.PI / 2),
@@ -399,6 +416,9 @@ export function makeModel() {
     TAIL,
     hands,
     feet,
+    lamp,
+    rings,
+    props: makeProps(head, whole, HEAD),
     laptop,
     lid,
     caps,
@@ -407,7 +427,7 @@ export function makeModel() {
 }
 
 /** The small things that fly around him: hearts, stars, notes, letters of sleep, and paper bits. */
-export type Bit = "heart" | "star" | "note" | "z" | "paper";
+export type Bit = "heart" | "star" | "note" | "z" | "paper" | "snow" | "puff";
 export function makeBits(scene: THREE.Object3D, many = 22) {
   const shape = (dots: number[][]) => new THREE.Shape(dots.map(([x, y]) => new THREE.Vector2(x, y)));
   const thick = (s: THREE.Shape | THREE.Shape[]) =>
@@ -458,24 +478,29 @@ export function makeBits(scene: THREE.Object3D, many = 22) {
     note: thick([ball, stick]),
     z: thick(z),
     paper: face(0.1, 0.07, 0.015),
+    snow: new THREE.IcosahedronGeometry(0.055, 0),
+    puff: new THREE.SphereGeometry(0.09, 14, 10),
   };
   const colors: Record<Bit, string[]> = {
     heart: ["#ff5a3c", "#ff8a6a"],
     star: ["#ffc24a", "#ffe08a"],
     note: ["#7cc0ff", "#ff8a4c"],
     z: ["#7cc0ff"],
+    snow: ["#ffffff", "#dfeaff"],
+    puff: ["#eef3ff"],
     paper: ["#ff6b2c", "#7cc0ff", "#ffc24a", "#5fd38c", "#f1ebe2"],
   };
   const bits = Array.from({ length: many }, () => {
     const o = new THREE.Mesh(
       shapes.star,
-      new THREE.MeshStandardMaterial({ roughness: 0.5, side: THREE.DoubleSide }),
+      new THREE.MeshStandardMaterial({ roughness: 0.5, side: THREE.DoubleSide, transparent: true }),
     );
     o.visible = false;
     scene.add(o);
     return { o, v: V(0, 0, 0), spin: 0, age: 0, life: 0, kind: "star" as Bit };
   });
   let next = 0;
+  const falls = (k: Bit) => k === "paper" || k === "star" || k === "snow";
   return {
     /** Throws `n` of them from a point. */
     throw(kind: Bit, n: number, from: THREE.Vector3, power = 1) {
@@ -485,13 +510,15 @@ export function makeBits(scene: THREE.Object3D, many = 22) {
         b.kind = kind;
         b.o.geometry = shapes[kind];
         b.o.material.color.set(list[(Math.random() * list.length) | 0]);
+        b.o.material.emissive.set(kind === "puff" ? "#aab6d6" : "#000000");
         b.o.position.copy(from);
         const a = Math.random() * Math.PI * 2;
-        if (kind === "paper" || kind === "star")
+        if (falls(kind))
           b.v
             .set(Math.cos(a) * 1.6, 1.6 + Math.random() * 1.6, 0.6 + Math.sin(a) * 0.5)
             .multiplyScalar(power);
         else b.v.set((Math.random() - 0.5) * 0.7, 0.75 + Math.random() * 0.3, 0.12);
+        if (kind === "puff") b.v.set((Math.random() - 0.5) * 0.25, 0.32, 0.35);
         b.spin = (Math.random() - 0.5) * (kind === "paper" ? 16 : 5);
         b.age = 0;
         b.life = kind === "z" ? 2.2 : kind === "paper" ? 1.7 : 1.2 + Math.random() * 0.4;
@@ -509,12 +536,16 @@ export function makeBits(scene: THREE.Object3D, many = 22) {
           b.o.visible = false;
           continue;
         }
-        if (b.kind === "paper" || b.kind === "star") b.v.y -= 4.6 * dt;
+        if (falls(b.kind)) b.v.y -= 4.6 * dt;
         b.o.position.addScaledVector(b.v, dt);
         if (b.kind === "paper") b.o.rotation.set(b.age * b.spin, b.age * 5, b.age * 3);
         else b.o.rotation.set(0, Math.sin(b.age * 4) * 0.5, Math.sin(b.age * 3 + b.spin) * 0.35);
+        // Breath is thin and goes away slowly.
+        b.o.material.opacity = b.kind === "puff" ? 0.3 * (1 - k) : 1;
         const size = Math.min(1, b.age * 7) * Math.min(1, (1 - k) * 4);
-        b.o.scale.setScalar(size * (b.kind === "z" ? 0.7 + k * 0.7 : 1.15));
+        b.o.scale.setScalar(
+          size * (b.kind === "z" ? 0.7 + k * 0.7 : b.kind === "puff" ? 0.5 + k * 1.3 : 1.15),
+        );
       }
       return any;
     },

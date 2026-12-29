@@ -4,7 +4,8 @@ import { calm, gsap } from "@/lib/motion";
 import { play as playSound, quiet, wake } from "@/lib/sounds";
 import { mount } from "@/three/kit";
 import type { ActName, Sound, Throw } from "@/three/robot/acts";
-import { LEVEL, type Mood, type RobotInput, type RobotStage } from "@/three/robot/scene";
+import type { Weather } from "@/three/robot/props";
+import { LEVEL, type Mood, type Ride, type RobotInput, type RobotStage } from "@/three/robot/scene";
 import { point } from "./Cursor";
 import { hasGraphics } from "./painter";
 
@@ -14,7 +15,24 @@ export type RobotApi = { play: (act: ActName, loud?: boolean, pick?: Throw) => v
 /** Small things he does on his own while nobody asks for anything. */
 const alone: ActName[] = ["look", "drum", "search", "yawn", "sneeze", "duck", "boo", "look"],
   seated: ActName[] = ["look", "music", "yawn", "salute", "look"],
-  shows: ActName[] = ["juggle", "type", "hop", "music"];
+  shows: ActName[] = ["juggle", "type", "hop", "music", "skate", "umbrella", "walk"],
+  /** What he likes to do in this weather. */
+  outside: Record<Weather, ActName[]> = {
+    "": [],
+    winter: ["shiver", "snow", "drink"],
+    summer: ["cool", "drink", "cool"],
+    rain: ["umbrella", "sneeze"],
+  },
+  /** Acts that also look right while he only peeks over the edge. */
+  small: ActName[] = ["look", "drum", "search", "yawn", "sneeze", "duck", "boo", "shock", "shiver", "cool"];
+/** How fast he comes home, in pixels a second, and how often one hears a step. */
+const pace: Record<Ride, [speed: number, steps: number]> = {
+  walk: [1, 13],
+  run: [1.9, 19],
+  moon: [0.8, 7],
+  skate: [1.7, 0],
+  glide: [1.1, 0],
+};
 const any = <T,>(list: T[]) => list[Math.floor(Math.random() * list.length)];
 const SLEEPY = 32_000;
 
@@ -26,6 +44,7 @@ export function Robot({
   ref,
   api,
   mood,
+  weather,
   open,
   calling,
   onOpen,
@@ -33,6 +52,7 @@ export function Robot({
   ref: Ref<HTMLButtonElement>;
   api: RefObject<RobotApi | null>;
   mood: Mood;
+  weather: Weather;
   open: boolean;
   calling: boolean;
   onOpen: () => void;
@@ -42,6 +62,8 @@ export function Robot({
     stage = useRef<RobotStage | null>(null),
     input = useRef<RobotInput>({
       mood,
+      weather,
+      ride: "walk",
       place: "peek",
       px: 0,
       py: 0,
@@ -56,13 +78,14 @@ export function Robot({
     const s = state.current,
       i = input.current;
     i.mood = mood;
+    i.weather = weather;
     s.open = open;
     s.calling = calling;
     if (i.place === "peek" || i.place === "stand" || i.place === "sit" || i.place === "sleep")
       i.place = open ? "sit" : "peek";
     // Without motion he still changes his pose, once.
     if (calm()) stage.current?.draw(0, 0.6);
-  }, [mood, open, calling]);
+  }, [mood, weather, open, calling]);
 
   useEffect(() => {
     if (!hasGraphics()) return;
@@ -85,9 +108,10 @@ export function Robot({
       loud = noisy;
       act = name;
       if (i.place === "sleep") i.place = "peek";
+      if (noisy && !s.open && !still && (name === "walk" || name === "skate") && i.place !== "held")
+        return trip(name);
       const time = stage.current.play(name);
-      if (!s.open && !["look", "drum", "search", "yawn", "sneeze", "duck", "boo", "shock"].includes(name))
-        raise(time + 0.3);
+      if (!s.open && !small.includes(name)) raise(time + 0.3);
       if (still) stage.current.draw(0, 0.6);
     };
     api.current = { play };
@@ -118,6 +142,9 @@ export function Robot({
       hard = 0,
       jumps = 0,
       stride = 0,
+      /** How far to the left he goes before he comes back. */
+      away = 0,
+      air = 0,
       home = false;
     const measure = () => {
       const now = el.getBoundingClientRect();
@@ -143,6 +170,17 @@ export function Robot({
       loud = true;
       playSound("wow");
       point(c, "grabbing");
+    };
+    /** He leaves his corner, crosses the page and comes back another way. */
+    const trip = (name: "walk" | "skate") => {
+      if (el.classList.contains("is-held")) return;
+      el.classList.add("is-held");
+      measure();
+      at.x = at.y = at.vx = at.vy = 0;
+      away = -Math.min(base.left - 8, innerWidth * 0.62);
+      i.ride = name === "skate" ? "skate" : "moon";
+      i.place = "walk";
+      loud = true;
     };
     const rest = () => {
       at.x = at.y = at.vx = at.vy = i.vx = i.vy = 0;
@@ -205,16 +243,41 @@ export function Robot({
           play("wave", true);
           return;
         }
+        // A short way he walks. For a long one he finds something better.
+        const far = -at.x;
+        i.ride =
+          far < 140
+            ? "walk"
+            : any<Ride>(far > 420 ? ["skate", "glide", "run", "moon"] : ["moon", "run", "walk"]);
+        if (i.ride === "glide") playSound("whoosh");
+        air = 0;
         i.place = "walk";
       } else if (i.place === "walk") {
-        const go = Math.max(170, Math.abs(at.x) * 0.9);
-        at.x = Math.min(0, at.x + Math.min(520, go) * dt);
-        stride += dt * 13;
+        const [fast, steps] = pace[i.ride],
+          out = away < 0,
+          go = Math.min(520, Math.max(170, Math.abs(at.x - away) * 0.9)) * fast * dt;
+        if (out) {
+          at.x -= go;
+          if (at.x <= away) {
+            away = 0;
+            i.ride = any<Ride>(["skate", "glide", "run"]);
+            air = 0;
+          }
+        } else at.x = Math.min(0, at.x + go);
+        // The umbrella lifts him, and lets him down softly before he is home.
+        air += dt;
+        at.y =
+          i.ride === "glide"
+            ? -Math.min(1, air * 0.9) *
+              Math.min(1, -at.x / 260) *
+              (innerHeight * 0.2 + Math.sin(air * 2.2) * 22)
+            : 0;
+        stride += dt * steps;
         if (stride > Math.PI) {
           stride -= Math.PI;
           playSound("step");
         }
-        i.vx = 0.35;
+        i.vx = out ? -0.35 : 0.35;
         i.vy = 0;
         put();
         if (at.x > -1) i.place = "stand";
@@ -364,7 +427,10 @@ export function Robot({
       ) {
         show = now + 45_000;
         play(any(shows));
-      } else play(any(s.open ? seated : alone));
+      } else {
+        const now = outside[i.weather];
+        play(any(now.length && Math.random() < 0.45 ? now : s.open ? seated : alone));
+      }
     };
 
     pad.addEventListener("pointerdown", press);

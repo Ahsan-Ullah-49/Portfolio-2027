@@ -1,5 +1,6 @@
 import type { Bit } from "./model";
 import type { Pose } from "./pose";
+import type { Weather } from "./props";
 
 const { sin, cos, abs, PI, max, min } = Math;
 const ease = (k: number) => (k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k));
@@ -39,6 +40,7 @@ export type Tools = {
   sound: (name: Sound) => void;
   /** What he shows in rock, paper, scissors. */
   pick: Throw;
+  weather: Weather;
   /** Where the pointer is, from -1 to 1. */
   px: number;
   py: number;
@@ -419,6 +421,173 @@ export const acts = {
       const w = t < 1.1 ? -1 : 1;
       g.set({ look: w * 0.45, lookX: w * 0.09, roll: w * 0.06 });
       if (t > 1.9) g.wink = 1;
+    },
+  },
+  /** He makes a snowball and throws it at the visitor. */
+  snow: {
+    time: 3.4,
+    up: true,
+    run(g, t, use) {
+      use.at(1.55, () => use.sound("whoosh"));
+      use.at(1.86, () => {
+        use.sound("sneeze");
+        use.bits("snow", 14, 0, 2.05, 2.2, 1);
+      });
+      use.at(2.1, () => use.sound("giggle"));
+      if (t < 1) {
+        const r = t * 13;
+        g.set({ nod: 0.2, ball: step(t, 0.1, 0.9), ballX: 0, ballY: 1.12, ballZ: 1.0 }).face("dot", "smile");
+        g.hand(0, 0.2 + cos(r) * 0.07, 1.12 + sin(r) * 0.09, 0.98, -1.2, "soft").hand(
+          1,
+          0.2 - cos(r) * 0.07,
+          1.12 - sin(r) * 0.09,
+          0.98,
+          -1.2,
+          "soft",
+        );
+      } else if (t < 1.55) {
+        g.set({ turn: -0.35, lean: -0.1, ball: 1, ballX: -1.05, ballY: 2.35, ballZ: -0.1 }).face(
+          "flat",
+          "grin",
+        );
+        g.hand(0, 1.05, 2.15, -0.15, 0.3, "soft").hand(1, 0.9, 1.5, 0.7, 0.5, "open");
+      } else {
+        const gone = t > 1.86;
+        g.set({ turn: gone ? 0 : 0.35, ball: gone ? 0 : 1.1, ballX: 0, ballY: 2.05, ballZ: 5 });
+        g.hand(0, 0.5, 1.6, 1.15, -0.3, "open")
+          .hand(1, 0.95, 0.9, 0, PI * 0.8, "fist")
+          .face("wide", "grin");
+        if (t > 2.05)
+          g.both(0.5, 1.42, 0.86, -0.5, "soft")
+            .face("glad", "grin")
+            .set({ roll: sin(t * 28) * 0.06 });
+      }
+    },
+  },
+  /** Hot tea, or something cold on a hot day. */
+  drink: {
+    time: 4.4,
+    run(g, t, use) {
+      const cold = use.weather === "summer",
+        sip = step(t, 0.9, 1.3) * (1 - step(t, 2.3, 2.7));
+      if (!cold)
+        use.every(0.42, () => t < 3.9 && use.bits("puff", 1, -0.4 + sip * 0.25, 1.5 + sip * 0.25, 1.2));
+      use.at(3.05, () => use.sound("purr"));
+      g.set({ cup: t < 4 ? 1 : 0, nod: -sip * 0.24, roll: 0.05 });
+      g.hand(0, 0.55 - sip * 0.38, 1.18 + sip * 0.32, 1.0 + sip * 0.02, -0.15, "soft").hand(
+        1,
+        0.5 - sip * 0.24,
+        1.08 + sip * 0.3,
+        0.95,
+        -0.6,
+        "soft",
+      );
+      g.face(sip > 0.4 || t > 2.8 ? "glad" : "dot", sip > 0.4 ? "round" : "smile");
+      g.blush = t > 2.6 ? 1 : 0.9;
+    },
+  },
+  /** A little ride on his skateboard. */
+  skate: {
+    time: 5,
+    up: true,
+    run(g, t, use) {
+      use.at(0.3, () => use.sound("whoosh"));
+      use.at(2.4, () => use.sound("boing"));
+      use.at(3.1, () => {
+        use.sound("step");
+        use.bits("star", 5, 0, 0.6, 0.8, 0.7);
+      });
+      const w = sin(t * 2.3),
+        air = max(0, sin(((t - 2.4) / 0.7) * PI)) * (t > 2.4 && t < 3.1 ? 1 : 0),
+        on = t < 4.6 ? 1 : 0;
+      g.pivot = 0.2;
+      g.set({ board: on, x: w * 0.42, y: air * 0.55, lean: -cos(t * 2.3) * 0.13, dip: air ? 0.05 : -0.1 });
+      g.foot(0, 0.34, 0.2 * on + air * 0.05, 0.02).foot(1, 0.34, 0.2 * on + air * 0.05, 0.02);
+      g.hand(0, 1.16, 1.3 + w * 0.25, 0.15, 1.2, "open").hand(1, 1.16, 1.3 - w * 0.25, 0.15, 1.2, "open");
+      g.face(air ? "star" : "glad", air ? "open" : "grin", 0.8);
+    },
+  },
+  /** The wind takes his umbrella, and he goes up with it. */
+  umbrella: {
+    time: 4.6,
+    up: true,
+    run(g, t, use) {
+      use.at(0.15, () => use.sound("pop"));
+      use.at(1, () => use.sound("whoosh"));
+      use.at(3.9, () => use.sound("step"));
+      const fly = step(t, 0.9, 1.8) * (1 - step(t, 3.1, 3.9));
+      g.pivot = 2;
+      g.set({
+        brolly: t < 4.2 ? 1 : 0,
+        y: fly * 0.42,
+        lean: sin(t * 2.6) * 0.13 * fly,
+        turn: sin(t * 1.4) * 0.3 * fly,
+      });
+      g.hand(1, 0.5 - fly * 0.05, 1.75 + fly * 0.35, 0.86, 0, "fist").hand(
+        0,
+        1.08,
+        1.2 + fly * 0.4,
+        0.2,
+        1,
+        "open",
+      );
+      if (fly > 0.2) g.foot(0, 0.26, 0.05, sin(t * 6) * 0.18, 0.4).foot(1, 0.26, 0, -sin(t * 6) * 0.18, 0.4);
+      g.face(fly > 0.4 ? "wide" : "glad", fly > 0.4 ? "open" : "grin", 0.6);
+    },
+  },
+  /** He slides backwards without getting anywhere. */
+  walk: {
+    time: 4.8,
+    up: true,
+    run(g, t, use) {
+      use.every(0.42, () => t < 3.9 && use.sound("tick"));
+      use.at(4, () => use.sound("hey"));
+      const s = sin(t * 7.5);
+      if (t < 3.9) {
+        g.set({
+          turn: -1.05,
+          look: 0.55,
+          tip: 0.1,
+          dip: -0.07,
+          x: -0.35 + step(t, 0.2, 3.8) * 0.7,
+          shades: 1,
+        });
+        g.foot(0, 0.2, max(0, -s) * 0.1, s * 0.36, max(0, -s) * 0.7);
+        g.foot(1, 0.2, max(0, s) * 0.1, -s * 0.36, max(0, s) * 0.7);
+        g.hand(0, 0.6, 0.9, s * 0.34, PI * 0.95, "point")
+          .hand(1, 0.52, 2.35, 0.5, -0.9, "soft")
+          .face("flat", "smile");
+      } else
+        g.set({ shades: 1, lean: -0.1, roll: -0.15 })
+          .face("glad", "grin")
+          .hand(0, 1.05, 2.3, 0.3, 0.3, "point");
+    },
+  },
+  /** The sunglasses come down. */
+  cool: {
+    time: 3,
+    run(g, t, use) {
+      use.at(0.35, () => use.sound("tick"));
+      use.at(0.9, () => use.sound("hey"));
+      g.set({ shades: t < 2.6 ? 1 : 0, nod: t < 0.5 ? 0.12 : -0.06, roll: t < 0.5 ? 0 : -0.14 }).face(
+        "dot",
+        t < 0.6 ? "line" : "grin",
+      );
+      if (t < 0.6) g.hand(0, 0.62, 1.95, 1.0, -0.2, "point");
+      else g.hand(0, 1.0, 1.7, 0.7, 0.35, "two").hand(1, 1.0, 1.5, 0.7, 0.35, "two");
+    },
+  },
+  /** Too cold for a robot. */
+  shiver: {
+    time: 2.4,
+    run(g, t, use) {
+      use.every(0.5, () => use.bits("puff", 1, 0.1, 1.68, 1));
+      use.every(0.16, () => t < 2 && use.sound("tick"));
+      g.set({ x: sin(t * 55) * 0.016, squash: -0.05, nod: 0.1, roll: sin(t * 48) * 0.02 }).face(
+        "shut",
+        "wave",
+      );
+      g.both(0.18, 1.18 + sin(t * 20) * 0.04, 0.92, -0.5, "soft");
     },
   },
   /** Down behind the edge, and up again. Only from the corner. */

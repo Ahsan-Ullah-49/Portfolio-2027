@@ -4,11 +4,16 @@ import { clear, makeRenderer, studio, type Stage } from "../kit";
 import { act, typing, type ActName, type Sound, type Throw, type Tools } from "./acts";
 import { HEAD_Y, makeBits, makeModel } from "./model";
 import { names, Pose } from "./pose";
+import { makeWeather, type Weather } from "./props";
 
 export type Mood = "" | "wave" | "think" | "talk" | "listen";
 /** Where he is: behind the lower edge of the screen, on his feet, on top of the talk, in the visitor's hand, in the air, or on his way home. */
 export type Place = "peek" | "stand" | "sit" | "held" | "fall" | "walk" | "sleep";
+/** How he comes home when he is far away. */
+export type Ride = "walk" | "run" | "moon" | "skate" | "glide";
 export type RobotInput = {
+  weather: Weather;
+  ride: Ride;
   mood: Mood;
   place: Place;
   /** Where the pointer is, seen from his face, from -1 to 1. */
@@ -57,7 +62,8 @@ export async function robotScene(
   scene.add(sun, rim, new THREE.AmbientLight("#ffffff", 0.45));
 
   const m = makeModel(),
-    bits = makeBits(scene);
+    bits = makeBits(scene),
+    sky = makeWeather(scene);
   scene.add(m.whole, m.shade);
 
   const goal = new Pose(),
@@ -87,6 +93,7 @@ export async function robotScene(
       if (!still) bits.throw(kind, n, new THREE.Vector3(x + now.x, y + now.y + now.dip, z), power);
     },
     sound,
+    weather: "",
     pick: "rock",
     px: 0,
     py: 0,
@@ -144,7 +151,15 @@ export async function robotScene(
       g.foot(0, 0.27, 0.08 + max(0, swing) * 0.06, 0.6, -0.25 - swing * 0.25);
       g.foot(1, 0.27, 0.08 + max(0, -swing) * 0.06, 0.6, -0.25 + swing * 0.25);
       g.both(0.74, 0.5, 0.24, PI * 0.9, "soft");
-    } else if (p === "held") {
+    }
+    // What the weather does to him while he does nothing else.
+    if ((p === "peek" || p === "sit" || p === "stand") && input.weather === "rain" && !name && !input.mood) {
+      g.set({ brolly: 1, roll: 0.05 + sin(t * 0.9) * 0.03 });
+      g.hand(1, 0.95, 1.62 + breath * 0.02, 0.66, 0, "fist");
+    }
+    if (p === "sleep" && input.weather === "summer") g.set({ shades: 1 });
+    // The rest is for the places that move.
+    if (p === "held") {
       // He hangs from the visitor's hand and kicks.
       const kick = sin(t * 13);
       g.pivot = LEVEL.grip;
@@ -167,7 +182,77 @@ export async function robotScene(
       g.foot(0, 0.32, 0.08, 0.15, -0.4).foot(1, 0.32, 0.08, -0.15, 0.4).face("wide", "open", 1);
     } else if (p === "walk") {
       const way = input.vx < 0 ? -1 : 1,
-        w = walk;
+        w = walk,
+        ride = input.ride;
+      if (ride === "skate") {
+        // One foot on the board, now and then a push with the other one.
+        const push = max(0, sin(t * 3.2));
+        g.set({
+          board: 1,
+          y: 0,
+          turn: way * 0.4,
+          look: way * 0.4,
+          lean: -way * (0.06 + push * 0.07),
+          dip: -0.08 - push * 0.05,
+        });
+        g.foot(0, 0.34, 0.2, 0.02).foot(1, 0.34, 0.2, 0.02);
+        g.hand(0, 1.16, 1.25 + sin(t * 5) * 0.1, 0.15, 1.25, "open").hand(
+          1,
+          1.16,
+          1.25 - sin(t * 5) * 0.1,
+          0.15,
+          1.25,
+          "open",
+        );
+        g.face("glad", "grin");
+        return;
+      }
+      if (ride === "glide") {
+        g.pivot = 2.2;
+        g.set({ brolly: 1, lean: sin(t * 2.4) * 0.12, turn: way * 0.35, nod: -0.1 });
+        g.hand(1, 0.42, 2.55, 0.62, 0, "fist").hand(0, 1.05, 1.5 + sin(t * 3) * 0.12, 0.3, 0.8, "open");
+        g.foot(0, 0.25, 0.04, 0.1 + sin(t * 4) * 0.12, 0.4).foot(
+          1,
+          0.25,
+          -0.02,
+          -0.06 - sin(t * 4) * 0.12,
+          0.5,
+        );
+        g.face("wide", "grin");
+        return;
+      }
+      if (ride === "moon") {
+        // He looks away from his way and slides backwards.
+        const s = sin(w * 0.55);
+        g.set({ turn: -way * 1.05, look: way * 0.4, tip: 0.1, dip: -0.07 });
+        g.foot(0, 0.2, max(0, -s) * 0.1, s * 0.36, max(0, -s) * 0.7);
+        g.foot(1, 0.2, max(0, s) * 0.1, -s * 0.36, max(0, s) * 0.7);
+        g.hand(0, 0.6, 0.9, s * 0.34, PI * 0.95, "point")
+          .hand(1, 0.52, 2.35, 0.5, -0.9, "soft")
+          .face("flat", "smile");
+        return;
+      }
+      if (ride === "run") {
+        g.set({
+          turn: way * 1.05,
+          look: way * -0.3,
+          dip: abs(sin(w)) * 0.09,
+          roll: sin(w) * 0.07,
+          tip: 0.24,
+        });
+        g.foot(0, 0.2, max(0, cos(w)) * 0.32, sin(w) * 0.52, -cos(w) * 0.7);
+        g.foot(1, 0.2, max(0, -cos(w)) * 0.32, -sin(w) * 0.52, cos(w) * 0.7);
+        g.hand(0, 0.6, 1.0, -sin(w) * 0.7, PI * 0.7, "fist").hand(
+          1,
+          0.6,
+          1.0,
+          sin(w) * 0.7,
+          PI * 0.7,
+          "fist",
+        );
+        g.face("wide", "open", 0.5);
+        return;
+      }
       g.set({
         turn: way * 1.05,
         look: way * -0.35,
@@ -232,10 +317,11 @@ export async function robotScene(
     use.px = input.px;
     use.py = input.py;
     use.pick = input.pick;
+    use.weather = input.weather;
     last = age;
     age += dt;
     base(g, clock);
-    if (input.place === "walk") walk += dt * 13;
+    if (input.place === "walk") walk += dt * (input.ride === "run" ? 19 : 13);
     const free = input.place !== "held" && input.place !== "fall" && input.place !== "walk";
     if (free) mood(g, clock);
     if (name && free) {
@@ -251,6 +337,10 @@ export async function robotScene(
       }
     }
     if (input.place === "sleep" && !name) use.every(1.5, () => use.bits("z", 1, 0.75, 2.35, 0.4));
+
+    // On a cold day one sees his breath.
+    if (input.weather === "winter" && free && !name && input.place !== "sleep")
+      use.every(2.7, () => use.bits("puff", 2, 0.12, 1.68, 1));
 
     // Every number runs to its goal on a spring. Whole turns are taken back, so he never unwinds.
     const goals = g.n;
@@ -337,8 +427,10 @@ export async function robotScene(
       c.scale.setScalar(max(0.001, min(1, now.caps)));
     });
 
+    props(clock, dt);
     follow(dt);
     bits.move(dt);
+    sky.move(still ? 0 : dt, clock, input.weather, input.wind, now.brolly);
     const high = max(0, now.y);
     m.shade.visible =
       ["stand", "walk"].includes(input.place) || (input.place === "peek" && !!name && !!act(name).up);
@@ -347,6 +439,45 @@ export async function robotScene(
     (m.shade.material as THREE.MeshBasicMaterial).opacity = max(0, 1 - high * 0.8);
   }
 
+  const size = (o: THREE.Object3D, k: number) => {
+    o.visible = k > 0.02;
+    o.scale.setScalar(max(0.001, min(1.12, k)));
+  };
+  let hat = 0,
+    shades = 0;
+  /** His clothes for the weather, and the things in his hands. */
+  function props(t: number, dt: number) {
+    const w = m.props,
+      k = dt ? min(1, dt * 7) : 1;
+    hat += ((input.weather === "winter" ? 1 : 0) - hat) * k;
+    shades += ((input.weather === "summer" || now.shades > 0.3 ? 1 : 0) - shades) * k;
+    w.hat.visible = hat > 0.02;
+    w.hat.position.y = (1 - hat) * 0.5;
+    w.hat.scale.set(1, max(0.001, hat), 1);
+    size(w.shades, shades);
+    const on = max(0, min(1, now.shades));
+    w.shades.position.set(0, 0.58 - on * 0.55, 0.62 + sin(on * PI) * 0.12 + on * 0.17);
+    w.shades.rotation.x = -0.55 * (1 - on);
+    const right = m.hands[1].root.position,
+      left = m.hands[0].root.position;
+    size(w.brolly, now.brolly * 0.74);
+    w.brolly.position.set(right.x, right.y - 0.46, right.z - 0.06);
+    w.brolly.rotation.set(-0.26, input.place === "walk" ? t * 2 : sin(t * 0.7) * 0.4, max(0, right.x) * 0.42);
+    size(w.cup, now.cup);
+    w.straw.visible = input.weather === "summer";
+    w.cup.position.set(left.x + 0.06, left.y + 0.1, left.z + 0.17);
+    w.cup.rotation.x = now.nod < -0.1 ? now.nod * 1.4 : 0;
+    size(w.board, now.board);
+    w.board.position.set(0, max(0, now.f0y - 0.22), 0.04);
+    size(w.ball, now.ball);
+    w.ball.position.set(now.ballX, now.ballY, now.ballZ);
+    w.ball.rotation.set(t * 5, t * 3, 0);
+  }
+
+  let lit = 0,
+    ping = 9,
+    droop = 0,
+    tall = 0;
   /** The scarf and the key cap come after the body. */
   function follow(dt: number) {
     const k = dt ? min(2, dt * 60) : 0,
@@ -428,10 +559,48 @@ export async function robotScene(
     bob.x = max(-0.7, min(0.7, bob.x + bob.vx * h));
     bob.z = max(-0.6, min(0.6, bob.z + bob.vz * h));
     bob.y = max(-0.45, min(0.5, bob.y + bob.vy * h));
-    m.antenna.rotation.set(bob.z, 0, -bob.x);
-    m.spring.scale.y = 1 + bob.y;
-    m.cap.position.y = 0.12 + 0.26 * (1 + bob.y);
-    m.cap.rotation.z = -bob.x * 0.5;
+    // The key has a life of its own: it sways, stretches to listen, types along while he thinks, and hangs down when he sleeps.
+    const { mood, place } = input,
+      t = m.looks.u.time.value,
+      sleeps = place === "sleep",
+      hear = mood === "listen" ? 1 : 0;
+    if (mood === "think")
+      use.every(0.46, () => {
+        bob.vy -= 5.5;
+        ping = 0;
+      });
+    if (mood === "talk") bob.vy += sin(t * 14) * 26 * h;
+    const glow = sleeps
+      ? 0.05 + max(0, sin(t * 1.2)) * 0.25
+      : mood === "think"
+        ? 0.7 + sin(t * 13.6) * 0.5
+        : mood === "talk"
+          ? 0.4 + abs(sin(t * 11)) * 0.7
+          : hear * 0.8 + 0.12 + max(0, sin(t * 1.6)) * 0.14;
+    lit += (glow - lit) * min(1, h * 10);
+    droop += ((sleeps ? 1 : 0) - droop) * min(1, h * 3);
+    tall += ((hear ? 0.42 : 0) - tall) * min(1, h * 9);
+    m.lamp.emissiveIntensity = max(0, lit);
+    const reach = 1 + bob.y + tall - droop * 0.25,
+      sway = sin(t * 1.7) * 0.07 + sin(t * 0.63) * 0.05;
+    m.antenna.position.y = 0.86 + hat * 0.04;
+    m.antenna.rotation.set(
+      bob.z + cos(t * 1.1) * 0.05 + droop * 0.3,
+      sin(t * 0.8) * 0.35,
+      -bob.x - sway - droop * 1.05,
+    );
+    m.spring.scale.y = reach;
+    m.cap.position.y = 0.12 + 0.26 * reach;
+    m.cap.rotation.z = -bob.x * 0.5 - sway * 0.8 - droop * 0.35;
+    // Two rings follow each other after a press.
+    ping += h;
+    m.rings.forEach((o, i) => {
+      const k = (ping - i * 0.16) / 0.75;
+      o.visible = k > 0 && k < 1;
+      o.position.y = m.cap.position.y;
+      o.scale.setScalar(0.55 + k * 1.5);
+      o.material.opacity = (1 - k) * 0.75;
+    });
   }
 
   camera.position.set(0, VIEW.low + VIEW.h / 2, 0);
@@ -465,6 +634,7 @@ export async function robotScene(
     },
     tap() {
       bob.vy -= 11;
+      ping = 0;
       speed.squash -= 1.6;
     },
     acting: () => name,

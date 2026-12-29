@@ -5,7 +5,18 @@ import { robotScene, type RobotInput } from "@/three/robot/scene";
 export default function Shoot() {
   const c = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
-    const i: RobotInput = { mood: "", place: "stand", px: 0, py: 0, vx: 0, vy: 0, wind: 0, pick: "scissors" };
+    const i: RobotInput = {
+      weather: "",
+      ride: "walk",
+      mood: "",
+      place: "stand",
+      px: 0,
+      py: 0,
+      vx: 0,
+      vy: 0,
+      wind: 0,
+      pick: "scissors",
+    };
     void robotScene(c.current!, i, () => {}).then((s) => {
       s.size(510, 690, 1);
       let t = 0;
