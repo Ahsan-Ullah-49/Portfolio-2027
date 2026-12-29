@@ -23,7 +23,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run format:check
-      - run: npm ci --prefix agent && npm run test:agent
+      - run: npm run test:agent
+      - run: npm run test:games
       - run: npm run build
       - run: npm run typecheck
       - run: npm run check:launch

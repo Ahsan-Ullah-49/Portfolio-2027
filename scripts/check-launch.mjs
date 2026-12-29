@@ -13,7 +13,14 @@ if (/href: ""/.test(readFileSync(path.join(root, "src/data/site.ts"), "utf8")))
   open.push("Some social icons have no address yet, so they are not links. Add it in src/data/site.ts.");
 if (!existsSync(path.join(out, "index.html"))) broken.push("The site is not built. Run npm run build.");
 else {
-  for (const f of ["og.jpg", "sitemap.xml", "robots.txt", "llms.txt", "shared/ahsan-ullah-afzal-cv.pdf"])
+  for (const f of [
+    "og.jpg",
+    "sitemap.xml",
+    "robots.txt",
+    "llms.txt",
+    "llms-full.txt",
+    "shared/ahsan-ullah-afzal-cv.pdf",
+  ])
     if (!existsSync(path.join(out, f))) broken.push(`${f} is missing.`);
   for (const file of walk(out).filter((f) => f.endsWith(".html"))) {
     const html = readFileSync(file, "utf8"),

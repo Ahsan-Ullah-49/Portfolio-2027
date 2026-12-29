@@ -20,7 +20,9 @@
     "serve": "node scripts/serve.mjs",
     "typecheck": "tsc --noEmit",
     "check:launch": "node scripts/check-launch.mjs",
+    "agent": "npm start --prefix agent",
     "test:agent": "npm test --prefix agent",
+    "test:games": "node --test src/games/chess.test.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
