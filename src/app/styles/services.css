@@ -298,3 +298,24 @@
 .is-3d :is(.make-list, .make-tabs) :focus-visible {
   outline-color: currentColor;
 }
+/* Touch screens: one swipe goes to the next service, also after a hard swipe. The wheel does it in lib/steps.ts. */
+.stops {
+  display: none;
+}
+@media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+  html:has(.is-3d > .stops) {
+    scroll-snap-type: y proximity;
+  }
+  .is-3d > .stops {
+    display: contents;
+  }
+  .stops i {
+    position: absolute;
+    left: 0;
+    width: 1px;
+    height: 100svh;
+    pointer-events: none;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+}

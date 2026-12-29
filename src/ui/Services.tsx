@@ -2,12 +2,14 @@
 import { useEffect, useRef } from "react";
 import { calm, gsap, scrollToY, ScrollTrigger } from "@/lib/motion";
 import { magnet, makeSpring } from "@/lib/magnet";
+import { walkInSteps } from "@/lib/steps";
 import { services } from "@/data/services";
 import { mount } from "@/three/kit";
 import type { LaptopInput, LaptopStage } from "@/three/laptopScene";
 import { point as aim } from "./Cursor";
 import { hasGraphics } from "./painter";
 import { Go } from "./Shell";
+import { Stops } from "./Stops";
 import { smooth } from "./wallFlat";
 
 /** Screens of scrolling until the lid is open, and then for each service. The height in styles/services.css follows these. */
@@ -55,6 +57,10 @@ function run(el: HTMLElement) {
     "260% 0px",
   );
 
+  const walk = walkInSteps({
+    stops: () => services.map((_, i) => Math.round(el.offsetTop + place(i) * screen())),
+    shown: (i) => i === on && Math.abs(input.at - i) < 0.05 && input.open > 0.98,
+  });
   const colour = (yes: boolean) => {
     if (yes === inside) return;
     inside = yes;
@@ -79,7 +85,8 @@ function run(el: HTMLElement) {
       x = Math.min(N - 1, Math.max(0, (gone - IN - FIRST) / TURN));
     colour(gone > 0.95 && r.bottom > 60);
     // A turn is never faster than the eye can follow, also after a hard turn of the wheel. Only a jump over many services goes faster.
-    const goal = magnet(x),
+    const next = walk.goal(),
+      goal = next < 0 ? magnet(x) : next,
       at = fresh ? goal : spring(input.at, goal, ms, Math.max(2.6, Math.abs(goal - input.at) * 2.6));
     fresh = false;
     if (gone === last && at === input.at) return;
@@ -214,6 +221,7 @@ function run(el: HTMLElement) {
   ScrollTrigger.refresh();
   return () => {
     stop();
+    walk.end();
     seen.disconnect();
     gsap.ticker.remove(tick);
     gsap.killTweensOf(input);
@@ -300,6 +308,7 @@ export function Services() {
           ))}
         </div>
       </div>
+      <Stops at={services.map((_, i) => place(i))} />
     </section>
   );
 }
