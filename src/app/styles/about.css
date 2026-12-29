@@ -31,43 +31,6 @@
   position: relative;
   z-index: 1;
 }
-.path-card {
-  position: fixed;
-  z-index: 30;
-  left: 0;
-  top: 0;
-  width: clamp(10.5rem, 14vw, 14.5rem);
-  pointer-events: none;
-  perspective: 60rem;
-}
-.path-card img {
-  width: 100%;
-  border-radius: 0.5rem 0.5rem 0 0;
-}
-.path-card b {
-  display: block;
-  padding: 0.3rem 0.7rem;
-  font-size: 0.9rem;
-  border-radius: 0 0 0.5rem 0.5rem;
-  background: var(--ink);
-  color: var(--oat);
-  font-weight: 700;
-}
-.path-card > * {
-  transform: translateY(1.5rem) rotateX(-40deg) scale(0.6);
-  transform-origin: 50% 100%;
-  opacity: 0;
-  transition:
-    transform 0.3s,
-    opacity 0.18s;
-}
-.path-card.is-on > * {
-  transform: none;
-  opacity: 1;
-  transition:
-    transform 0.6s cubic-bezier(0.3, 1.5, 0.5, 1),
-    opacity 0.15s;
-}
 .about h2,
 .faq h2 {
   font-size: clamp(2rem, min(3.7vw, 6.4vh), 4.2rem);
@@ -152,53 +115,123 @@
   font-size: clamp(1.9rem, 3.2vw, 3.6rem);
   margin-bottom: 1.4rem;
 }
-/* His way: every step has its own colour, which runs in from the left while the visitor scrolls. */
+/* His way: five patches on the knitted cloth. A needle sews them on, one after the other. */
 .path {
-  padding-bottom: clamp(4rem, 14vh, 9rem);
-  perspective: 60rem;
-  display: grid;
-  gap: 0.55rem;
-}
-.path li {
-  --on: 1;
   position: relative;
-  isolation: isolate;
   display: grid;
-  grid-template-columns: minmax(8rem, 15rem) 1fr;
-  align-items: center;
-  gap: 0.25rem 2rem;
-  padding: 1.25rem 1.5rem;
-  transform-origin: 50% 0;
-  transition: translate 0.5s var(--settle);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 clamp(1.4rem, 3.4vw, 4rem);
+  padding-bottom: clamp(5rem, 16vh, 10rem);
 }
-.path li::before {
+.path-thread {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.wool {
+  fill: none;
+  stroke-linecap: round;
+}
+.wool-dark {
+  stroke: #d8430d;
+  stroke-width: 9;
+}
+.wool-twist {
+  stroke: #ff9a66;
+  stroke-width: 5;
+  stroke-dasharray: 5 8;
+  stroke-linecap: butt;
+}
+.needle {
+  fill: #59617a;
+  stroke: #eef1f8;
+  stroke-width: 1.4;
+}
+.patch {
+  position: relative;
+  perspective: 60rem;
+}
+.patch:nth-of-type(odd) {
+  grid-column: 1;
+}
+/* The right side starts lower, so the thread swings from side to side. */
+.patch:nth-of-type(even) {
+  grid-column: 2;
+  margin-top: clamp(6rem, 13vw, 13rem);
+  margin-bottom: calc(-1 * clamp(3rem, 7vw, 7rem));
+}
+.patch > div {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  gap: 0.55rem;
+  padding: 1.35rem 1.35rem 1.5rem;
+  border-radius: 1.5rem 1.1rem 1.8rem 1.2rem;
+  background: var(--ground);
+  color: var(--words);
+  box-shadow: 0 0.35rem 0.9rem rgb(60 30 10 / 0.3);
+  rotate: -1.6deg;
+}
+.patch:nth-of-type(even) > div {
+  rotate: 1.8deg;
+}
+/* The stitches run along the edge. */
+.patch > div::before {
   content: "";
   position: absolute;
-  z-index: -1;
-  inset: 0;
-  border-radius: 0.5rem 2.4rem 2.4rem 0.5rem;
-  background: var(--c);
-  clip-path: inset(0 calc((1 - var(--on)) * 100%) 0 0 round 0.5rem 2.4rem 2.4rem 0.5rem);
+  inset: 0.5rem;
+  border: 2.5px dashed color-mix(in srgb, var(--words) 55%, var(--ground));
+  border-radius: 1.1rem 0.8rem 1.4rem 0.85rem;
+  pointer-events: none;
 }
-@media (hover: hover) {
-  .path li[data-pic]:hover {
-    translate: 0.8rem 0;
-  }
+.patch img {
+  width: 100%;
+  height: auto;
+  border-radius: 0.8rem 0.6rem 0.4rem 0.4rem;
+}
+.patch-tiles {
+  display: flex;
+  gap: 0.3rem;
+  padding: 0.4rem 0 0.2rem;
+}
+.patch-tiles img {
+  width: clamp(3.4rem, 5.4vw, 5.6rem);
+}
+.patch-tiles img:nth-child(2) {
+  translate: 0 0.5rem;
+  rotate: 7deg;
 }
 .path h4 {
-  font-size: clamp(1.25rem, 1.65vw, 1.75rem);
+  margin-top: 0.3rem;
+  font-size: clamp(1.45rem, 2.1vw, 2.2rem);
   font-weight: 850;
   font-stretch: 106%;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
+  line-height: 1.06;
+  letter-spacing: -0.03em;
 }
 .path p {
-  font-weight: 650;
+  font-weight: 600;
+  text-wrap: pretty;
 }
-@media (max-width: 1100px) {
-  .path li {
-    grid-template-columns: 1fr;
-  }
+/* Before the needle comes, a patch lies loose and turned away. */
+.path.is-live .patch > div {
+  opacity: 0;
+  transform: translateY(3.5rem) rotateX(-38deg) rotate(-9deg) scale(0.86);
+  transition:
+    transform 0.4s,
+    opacity 0.25s;
+}
+.path.is-live .patch:nth-of-type(even) > div {
+  transform: translateY(3.5rem) rotateX(-38deg) rotate(9deg) scale(0.86);
+}
+.path.is-live .patch.is-sewn > div {
+  opacity: 1;
+  transform: none;
+  transition:
+    transform 0.85s cubic-bezier(0.3, 1.45, 0.5, 1),
+    opacity 0.2s;
 }
 .faq {
   display: grid;

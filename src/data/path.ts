@@ -1,27 +1,51 @@
-/** His way so far. A step with a picture shows it as a card when the pointer is on it. */
-export const path: { t: string; d: string; c: string; pic?: string; note?: string }[] = [
-  // His certificate goes here: pic: "/me/certificate.webp", note: "Web development certificate".
-  { t: "Bano Qabil", d: "I learned web development here and got my certificate.", c: "#ffc24a" },
+/** His way so far. Each step is a patch that the needle sews onto the cloth. It shows a picture, or the tiles of its tools. */
+type Step = {
+  t: string;
+  d: string;
+  ground: string;
+  text: string;
+  pic?: string;
+  tiles?: string[];
+  see?: [label: string, href: string];
+};
+export const path: Step[] = [
+  // His certificate goes here: pic: "/me/certificate.webp" in place of the tiles.
   {
-    t: "3D websites and landing pages",
+    t: "Bano Qabil",
+    d: "I learned web development here and got my certificate.",
+    ground: "#ffc24a",
+    text: "#0d1019",
+    tiles: ["html", "css", "javascript"],
+  },
+  {
+    t: "3D websites",
     d: "I have built many 3D websites and landing pages. This site is one of them.",
-    c: "#ff7a40",
+    ground: "#1c46c6",
+    text: "#fff4e8",
     pic: "/me/site-3d.webp",
-    note: "3D website",
   },
   {
     t: "LYNORM",
     d: "I started a small remote studio with a partner.",
-    c: "#7cc0ff",
+    ground: "#ff6b2c",
+    text: "#0d1019",
     pic: "/work/lynorm-1.webp",
-    note: "lynorm.vercel.app",
+    see: ["See LYNORM", "/work/lynorm/"],
   },
   {
     t: "Al-Asr School System",
     d: "I built school software with attendance, fees and WhatsApp messages.",
-    c: "#5fd38c",
+    ground: "#1c2750",
+    text: "#fff4e8",
     pic: "/work/school-1.webp",
-    note: "School software",
+    see: ["See the software", "/work/school-software/"],
   },
-  { t: "Now", d: "I am studying AI at Bano Qabil, and I am open to new work.", c: "#ff8d84" },
+  {
+    t: "Now",
+    d: "I am studying AI at Bano Qabil, and I am open to new work.",
+    ground: "#35b863",
+    text: "#0d1019",
+    tiles: ["python", "n8n", "whatsapp"],
+    see: ["Write to me", "/contact/"],
+  },
 ];

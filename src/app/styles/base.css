@@ -206,27 +206,6 @@ button {
 html {
   overflow-anchor: none;
 }
-/* Touch screens: one swipe goes to the next stop, also after a hard swipe. The wheel does it in lib/steps.ts. */
-.stops {
-  display: none;
-}
-@media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
-  html:not(.no-stops) {
-    scroll-snap-type: y proximity;
-  }
-  :is(.is-deep, .is-3d) > .stops {
-    display: contents;
-  }
-  .stops i {
-    position: absolute;
-    left: 0;
-    width: 1px;
-    height: 100svh;
-    pointer-events: none;
-    scroll-snap-align: start;
-    scroll-snap-stop: always;
-  }
-}
 /* The arrow: a blade cut like the A of the logo. It is a system cursor, so it never trails the hand. The corner marks around it are in Cursor.tsx. */
 @media (hover: hover) and (pointer: fine) {
   :root {

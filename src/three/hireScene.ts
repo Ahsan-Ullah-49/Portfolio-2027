@@ -57,6 +57,10 @@ export async function hireScene(canvas: HTMLCanvasElement, input: HireInput): Pr
     turn: THREE.Vector3;
     draw: THREE.LineLoop[];
     press: number;
+    /** A jump: how far the letter is off the wall, its speed, and how much of the turn is left. */
+    hop: number;
+    fast: number;
+    spin: number;
     when: number;
   };
   const parts: Part[] = [],
@@ -99,6 +103,9 @@ export async function hireScene(canvas: HTMLCanvasElement, input: HireInput): Pr
         w: g.w,
         draw,
         press: 0,
+        hop: 0,
+        fast: 0,
+        spin: 0,
         when: dice(i + 3) * 0.4 + i * 0.012,
         from: new THREE.Vector3((dice(i) - 0.5) * 8, (dice(i + 40) - 0.62) * 6.5, 3.5 + dice(i + 80) * 5),
         turn: new THREE.Vector3((dice(i + 9) - 0.5) * 6, (dice(i + 19) - 0.5) * 7, (dice(i + 29) - 0.5) * 5),
@@ -126,7 +133,16 @@ export async function hireScene(canvas: HTMLCanvasElement, input: HireInput): Pr
     H = 1,
     W = 1,
     last = -1,
-    calmFor = 0;
+    calmFor = 0,
+    time = 0,
+    wave = 1.2,
+    over: Part | null = null;
+  /** The letter jumps off the wall, turns once and lands again. */
+  const jump = (q: Part, power: number, way = 1) => {
+    if (q.hop > 0.12) return;
+    q.fast = power;
+    q.spin = way * Math.PI * 2;
+  };
   const swing = { a: 0, v: 0 };
   renderer.compile(scene, camera);
 
@@ -156,11 +172,27 @@ export async function hireScene(canvas: HTMLCanvasElement, input: HireInput): Pr
                 input.ny * H + camera.position.y < q.y + 1.05,
             )
           : null;
+      if ((hit ?? null) !== over) {
+        over = hit ?? null;
+        if (over) jump(over, 5.4, input.nx > nx ? 1 : -1);
+      }
+      // Now and then a wave runs through the line, so it is alive without a hand too.
+      if (p > 0.97 && dt) {
+        time += dt;
+        const was = wave;
+        wave += dt * 3.4;
+        parts.forEach((q, i) => {
+          const at = i * 0.24;
+          if (was < at && wave >= at) q.fast = Math.max(q.fast, 2.5);
+        });
+        if (wave > 15) wave = 0;
+      }
       input.under = hit ? (hit.mesh.material === orange ? 2 : 1) : 0;
       const still =
         Math.abs(p - last) < 1e-4 &&
         Math.abs(input.nx - nx) + Math.abs(input.ny - ny) < 0.002 &&
-        Math.abs(swing.v) < 0.01;
+        Math.abs(swing.v) < 0.01 &&
+        parts.every((q) => q.hop < 0.002 && Math.abs(q.fast) < 0.02);
       last = p;
       calmFor = still ? calmFor + dt : 0;
       if (dt && calmFor > 0.8) return;
@@ -182,11 +214,26 @@ export async function hireScene(canvas: HTMLCanvasElement, input: HireInput): Pr
             ? Math.exp(-(((nx * W - q.x) / 0.75) ** 2) - ((ny * H - q.y - 0.5) / 0.75) ** 2)
             : 0;
         q.press += (near - q.press) * (dt ? 1 - Math.exp(-11 * dt) : 1);
+        const s = Math.min(dt, 0.03);
+        q.fast -= 15 * s;
+        q.hop += q.fast * s;
+        if (q.hop <= 0) {
+          // It lands, and bounces a little.
+          q.hop = 0;
+          q.fast = q.fast < -1.2 ? -q.fast * 0.34 : 0;
+        }
+        q.spin *= Math.exp(-5.2 * s);
+        const squash = Math.min(0.14, q.hop * 0.16);
+        m.scale.set(1 - squash, 1 + squash, 1);
         m.visible = t > 0;
-        m.position.set(q.x + q.from.x * rest, q.y + q.from.y * rest, q.from.z * rest - q.press * 0.12);
+        m.position.set(
+          q.x + q.from.x * rest,
+          q.y + q.from.y * rest + q.hop * 0.3,
+          q.from.z * rest + q.hop * 0.9 - q.press * 0.12,
+        );
         m.rotation.set(
           q.turn.x * rest - q.press * (ny * H - q.y - 0.5) * 0.7,
-          q.turn.y * rest + q.press * (nx * W - q.x) * 0.9,
+          q.turn.y * rest + q.press * (nx * W - q.x) * 0.9 + q.spin,
           q.turn.z * rest,
         );
         if (i === parts.length - 1) {

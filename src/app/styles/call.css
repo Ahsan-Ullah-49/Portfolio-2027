@@ -184,9 +184,6 @@
   .hire {
     cursor: var(--cur-hot);
   }
-  .has-seal.hire {
-    cursor: none;
-  }
   body:has(.has-seal.hire:hover):not(:has(.hire :is(a, button):hover)) .aim {
     visibility: hidden;
   }

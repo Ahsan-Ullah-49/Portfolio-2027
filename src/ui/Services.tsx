@@ -1,22 +1,22 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { calm, gsap, scrollToY, ScrollTrigger } from "@/lib/motion";
-import { walkInSteps } from "@/lib/steps";
+import { magnet, makeSpring } from "@/lib/magnet";
 import { services } from "@/data/services";
 import { mount } from "@/three/kit";
 import type { LaptopInput, LaptopStage } from "@/three/laptopScene";
 import { point as aim } from "./Cursor";
 import { hasGraphics } from "./painter";
 import { Go } from "./Shell";
-import { Stops } from "./Stops";
 import { smooth } from "./wallFlat";
 
 /** Screens of scrolling until the lid is open, and then for each service. The height in styles/services.css follows these. */
 const IN = 1.1,
-  TURN = 1,
+  FIRST = 0.3,
+  TURN = 0.62,
   N = services.length;
-/** Where the page rests, one stop for each service. */
-const stops = services.map((_, i) => IN + 0.3 + i * TURN);
+/** The place of a service, in screens from the top of the section. */
+const place = (i: number) => IN + FIRST + i * TURN;
 
 function run(el: HTMLElement) {
   const q = <T extends Element = HTMLElement>(s: string) => [...el.querySelectorAll<T>(s)];
@@ -35,7 +35,8 @@ function run(el: HTMLElement) {
     inside = false,
     last = -1,
     fresh = true,
-    speed = 0;
+    run = 0;
+  const spring = makeSpring(62, 14.5);
   const box = el.querySelector<HTMLElement>(".make-stage")!;
   /** The height of one screen. On a phone it stays the same while the address bar comes and goes. */
   const screen = () => box.offsetHeight;
@@ -69,24 +70,17 @@ function run(el: HTMLElement) {
   const tick = (_ = 0, ms = 16) => {
     if (!near) return;
     const r = el.getBoundingClientRect(),
-      gone = -r.top / screen(),
-      x = Math.min(N - 1, Math.max(0, (gone - IN - 0.3) / TURN));
+      real = -r.top / screen();
+    // Whoever scrolls fast still sees the laptop stand there and open: up to the first service the scene has its own top speed.
+    if (fresh) run = real > 1 ? real : Math.min(real, 0);
+    else if (real <= run || run >= IN + 0.2) run = real;
+    else run = Math.min(real, Math.max(run, 0) + (Math.min(ms, 60) / 1000) * 1.15);
+    const gone = run,
+      x = Math.min(N - 1, Math.max(0, (gone - IN - FIRST) / TURN));
     colour(gone > 0.95 && r.bottom > 60);
-    // The laptop never turns faster than a visitor can follow, also after a hard turn of the wheel. Only a jump over many services goes faster.
-    // A heavy, soft spring moves it: the turn starts slowly, runs evenly and comes to rest slowly. Small steps keep it the same on a slow computer.
-    const goal = Math.floor(x) + smooth(((x % 1) - 0.2) / 0.6);
-    let at = input.at;
-    for (let left = Math.min(ms, 120) / 1000; left > 0; left -= 0.016) {
-      const dt = Math.min(left, 0.016),
-        way = goal - at,
-        most = Math.max(0.95, Math.abs(way) * 1.4);
-      speed = Math.min(most, Math.max(-most, speed + (way * 34 - speed * 11.7) * dt));
-      at += speed * dt;
-    }
-    if (fresh || (Math.abs(goal - at) < 0.0006 && Math.abs(speed) < 0.004)) {
-      at = goal;
-      speed = 0;
-    }
+    // A turn is never faster than the eye can follow, also after a hard turn of the wheel. Only a jump over many services goes faster.
+    const goal = magnet(x),
+      at = fresh ? goal : spring(input.at, goal, ms, Math.max(2.6, Math.abs(goal - input.at) * 2.6));
     fresh = false;
     if (gone === last && at === input.at) return;
     last = gone;
@@ -118,7 +112,7 @@ function run(el: HTMLElement) {
         `translate3d(${(2.4 - ((gone - IN - i * TURN) / TURN) * 8).toFixed(3)}%, ${y.toFixed(2)}%, 0) skewX(${(-d * 14).toFixed(2)}deg)`;
     });
     tabs.forEach((b, i) =>
-      b.style.setProperty("--done", String(Math.min(1, Math.max(0, (gone - IN - i * TURN + 0.17) / TURN)))),
+      b.style.setProperty("--done", String(Math.min(1, Math.max(0, (gone - place(i - 0.5)) / TURN)))),
     );
     const i = start > 0.8 ? Math.round(input.at) : -1;
     if (i !== on) {
@@ -144,10 +138,9 @@ function run(el: HTMLElement) {
     { rootMargin: "20% 0px" },
   );
   seen.observe(el);
-  const noSteps = walkInSteps(() => stops.map((s) => Math.round(el.offsetTop + s * screen())));
   gsap.ticker.add(tick);
 
-  const goTo = (i: number, s = 1.2) => scrollToY(el.offsetTop + stops[i] * screen(), s);
+  const goTo = (i: number, s = 1.2) => scrollToY(el.offsetTop + place(i) * screen(), s);
   const jump = tabs.map((b, i) => {
     const f = () => goTo(i);
     b.addEventListener("click", f);
@@ -221,7 +214,6 @@ function run(el: HTMLElement) {
   ScrollTrigger.refresh();
   return () => {
     stop();
-    noSteps();
     seen.disconnect();
     gsap.ticker.remove(tick);
     gsap.killTweensOf(input);
@@ -253,7 +245,6 @@ export function Services() {
   }, []);
   return (
     <section ref={root} id="services" className="make" style={{ "--turns": N - 1 } as React.CSSProperties}>
-      <Stops at={stops} />
       <div className="make-stage">
         <div className="make-ground" aria-hidden="true">
           {services.map((s) => (

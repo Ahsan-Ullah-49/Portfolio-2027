@@ -8,7 +8,7 @@ import { mount } from "@/three/kit";
 import { point } from "./Cursor";
 import { Icon } from "./Icon";
 import { leaf, Mark } from "./Mark";
-import type { IconName } from "@/data/icons";
+import { icons, type IconName } from "@/data/icons";
 import { hasGraphics } from "./painter";
 import { Go, useGo } from "./Shell";
 
@@ -44,16 +44,18 @@ const Links = ({ title, list }: { title: string; list: string[][] }) => (
     </ul>
   </div>
 );
-/** A button with its sign on a coloured plate. The plate grows over the whole button under the pointer. */
+/** A soft key that stands out of the plate. Its sign lies in a round hollow, and the colour of the sign runs over the whole key under the pointer. */
 const Key = ({
   icon,
   href,
   children,
+  over,
   save,
 }: {
   icon: IconName;
   href: string;
   children: string;
+  over?: string;
   save?: boolean;
 }) => (
   <a
@@ -62,9 +64,37 @@ const Key = ({
     download={save}
     {...(href.startsWith("http") && { target: "_blank", rel: "noreferrer" })}
   >
-    <Icon name={icon} />
-    <span>{children}</span>
+    <i>
+      <Icon name={icon} />
+    </i>
+    <span>
+      {over && <small>{over}</small>}
+      {children}
+    </span>
   </a>
+);
+
+/** The sign of a network in its own colours. */
+const Brand = ({ name }: { name: IconName }) => (
+  <svg className="icon" viewBox="0 0 24 24" aria-hidden="true">
+    {name === "instagram" && (
+      <radialGradient id="insta" cx="0.28" cy="1.05" r="1.15">
+        <stop offset="0" stopColor="#ffd45e" />
+        <stop offset="0.3" stopColor="#ff7a2f" />
+        <stop offset="0.55" stopColor="#e4306b" />
+        <stop offset="0.8" stopColor="#c62ea6" />
+        <stop offset="1" stopColor="#5b51d8" />
+      </radialGradient>
+    )}
+    {name === "tiktok" && (
+      <>
+        <path d={icons.tiktok} fill="#25f4ee" transform="translate(-1 -0.7)" />
+        <path d={icons.tiktok} fill="#fe2c55" transform="translate(1 0.7)" />
+      </>
+    )}
+    {name === "youtube" && <path d="M8 7h10v10H8z" fill="#fff" />}
+    <path d={icons[name]} className="brand" />
+  </svg>
 );
 
 /** How far the visitor has to scroll on after the end, in pixels of the wheel, before the contact page opens. */
@@ -297,16 +327,22 @@ export function Footer() {
       <canvas ref={canvas} aria-hidden="true" />
       <div className="foot-glass">
         <div className="foot-top">
+          <Go href="/" className="foot-logo" aria-label={`${site.name}, back to the first screen`}>
+            <Mark />
+            <span>
+              {site.name}
+              <small>Full Stack Developer & AI Engineer</small>
+            </span>
+          </Go>
+          <h2>
+            Say <span>Hello</span>
+          </h2>
           <div className="foot-hello">
-            <Go href="/" className="foot-logo" aria-label={`${site.name}, back to the first screen`}>
-              <Mark />
-            </Go>
-            <h2>Say Hello</h2>
             <div className="foot-keys">
-              <Key icon="whatsapp" href={whatsappLink()}>
+              <Key icon="whatsapp" href={whatsappLink()} over="WhatsApp">
                 {site.whatsapp.label}
               </Key>
-              <Key icon="mail" href={`mailto:${site.email}`}>
+              <Key icon="mail" href={`mailto:${site.email}`} over="Email">
                 {site.email}
               </Key>
             </div>
@@ -333,11 +369,11 @@ export function Footer() {
                 <li key={s.icon} className={`is-${s.icon}`}>
                   {s.href ? (
                     <a href={s.href} target="_blank" rel="noreferrer" aria-label={s.name}>
-                      <Icon name={s.icon} />
+                      <Brand name={s.icon} />
                     </a>
                   ) : (
                     <span aria-hidden="true">
-                      <Icon name={s.icon} />
+                      <Brand name={s.icon} />
                     </span>
                   )}
                 </li>

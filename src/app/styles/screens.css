@@ -25,6 +25,12 @@
     font-size: clamp(5px, min(1.42vw, 1.12vh), 14px);
     min-height: 48em;
   }
+  .is-live .flow-stage > .flow-win {
+    left: 50%;
+    top: 21svh;
+    bottom: auto;
+    margin-left: calc(min(27rem, 100% - 2 * var(--side)) / -2);
+  }
   .is-live :is(.flow-bar, .flow-list) {
     position: relative;
     z-index: 1;
@@ -126,23 +132,13 @@
     gap: 2rem 2.5rem;
   }
   .foot nav {
-    grid-row: 2;
+    grid-row: 3;
     grid-column: 1 / -1;
     justify-content: start;
     gap: 1.5rem 7rem;
   }
 }
 @media (max-width: 1023px) and (min-width: 760px) {
-  .is-live .wall-text {
-    grid-template-columns: 1fr auto;
-  }
-  .wall-what {
-    grid-column: 1;
-  }
-  .wall-act {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-  }
   .is-live .ring {
     width: 80vw;
   }
@@ -154,11 +150,13 @@
   .is-live .wall-texts {
     height: auto;
     top: calc(12svh + 50vw + 3.5rem);
-    bottom: 3rem;
+    bottom: 5rem;
+    right: var(--side);
   }
   .is-live .wall-text {
+    grid-template-columns: minmax(0, 1fr);
     align-content: start;
-    gap: 1.2rem 2rem;
+    gap: 1.6rem;
   }
   .wall-text h3 {
     font-size: 8vw;
@@ -182,8 +180,10 @@
   .is-live .chain-view {
     justify-content: flex-start;
   }
-  .is-live .chain {
-    width: max-content;
+  .is-live .chain-strip {
+    --high: 3.6rem;
+    width: 48rem;
+    flex: none;
   }
   .is-deep .chain-row {
     gap: 1.5rem;
@@ -196,23 +196,47 @@
     min-height: 3.4rem;
   }
   .wall:not(.is-live) .chain {
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.7rem;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.4rem;
   }
-  .wall:not(.is-live) .chain li {
-    padding: 0;
-  }
-  .wall:not(.is-live) .chain li::before {
-    content: none;
+  .wall:not(.is-live) .chain b {
+    margin: 0;
+    clip-path: none;
   }
   .is-deep .ring-head h2 {
     font-size: 12.4vw;
   }
   .is-live .wall-texts {
     height: auto;
-    top: calc(12.5svh + 72vw + 1.5rem);
+    top: calc(12.5svh + 72vw + 1.2rem);
     bottom: 2.4rem;
+    right: var(--side);
+  }
+  .is-deep .chain-row {
+    padding-right: 0;
+  }
+  .wall-kind {
+    margin-bottom: 0.15rem;
+  }
+  .wall-what p {
+    margin-bottom: 0.9rem;
+  }
+  .wall-act .btn {
+    padding-inline: 1em;
+  }
+  .is-live .wall-tabs {
+    bottom: 0;
+    gap: 0.4rem;
+  }
+  .wall-tabs button {
+    min-height: 2.4rem;
+  }
+  .wall-tabs button span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
   .is-live .wall-text {
     grid-template-columns: 1fr;
@@ -222,10 +246,6 @@
   }
   .wall-text h3 {
     font-size: clamp(2.2rem, 11vw, 3.4rem);
-  }
-  .wall-act {
-    flex-direction: row;
-    flex-wrap: wrap;
   }
   .about {
     grid-template-columns: 1fr;
@@ -246,8 +266,17 @@
     position: absolute;
     height: 165svh;
   }
-  .path li {
-    grid-template-columns: 1fr;
+  .path {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3.4rem;
+  }
+  .patch:nth-of-type(n) {
+    grid-column: 1;
+    width: 86%;
+    margin: 0;
+  }
+  .patch:nth-of-type(even) {
+    justify-self: end;
   }
   .faq {
     grid-template-columns: 1fr;
@@ -267,39 +296,33 @@
   }
   .order {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .order-view {
-    grid-column: 1;
-    grid-row: 1;
-    z-index: 1;
-    position: relative;
-    height: 40svh;
-    margin: 4.6rem 0 0;
-  }
-  .order-view .order-flat {
-    width: 74%;
-    left: 13%;
-  }
-  .order-main {
-    grid-row: 2;
-    padding: 0.6rem var(--side) 3rem;
+    gap: 1.3rem;
+    padding-top: 5.6rem;
   }
   .order .big {
-    max-width: none;
-    font-size: clamp(1.9rem, 8.6vw, 3.4rem);
-    margin-bottom: 1rem;
+    max-width: 8ch;
+    font-size: clamp(2.5rem, 12.6vw, 4.6rem);
   }
-  .order-keys {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
+  .letter {
+    rotate: none;
   }
-  .order-keys span {
-    padding: 0.6rem 0.3rem;
-    text-align: center;
-    font-size: 0.95rem;
+  .letter-stamp {
+    width: 4.1rem;
   }
-  .order-two {
-    grid-template-columns: minmax(0, 1fr);
+  .letter-stamp .postmark {
+    top: 38%;
+    right: 40%;
+    width: 130%;
+  }
+  .letter-hello {
+    margin-right: 4rem;
+  }
+  .letter-hello + .letter-line {
+    margin-top: 1.6rem;
+    margin-right: 0;
+  }
+  .letter-line label {
+    white-space: nowrap;
   }
   .order :is(input, textarea) {
     scroll-margin-top: 7rem;
@@ -325,10 +348,9 @@
     gap: 1.1rem;
   }
   .foot h2 {
+    grid-column: 1;
+    justify-self: start;
     font-size: 14vw;
-  }
-  .foot-key {
-    width: 100%;
   }
   .foot nav {
     justify-content: space-between;
@@ -339,8 +361,21 @@
     display: grid;
     grid-template-columns: 1fr 1.32fr;
   }
-  .foot-more-ways .foot-key span {
+  .foot-more-ways .foot-key {
+    gap: 0.45rem;
+    padding-right: 0.4rem;
+    font-size: min(0.95rem, 3.4vw);
+  }
+  .foot-hello .foot-keys {
+    width: 100%;
+  }
+  .foot-hello .foot-key {
+    gap: 0.65rem;
     padding-right: 0.5rem;
+    font-size: min(1rem, 3.35vw);
+  }
+  .foot-hello p {
+    margin-top: 0.9rem;
   }
   .foot-social {
     justify-content: space-between;
@@ -383,23 +418,32 @@
     order: -1;
     width: 100%;
   }
-  .case-top dl,
-  .case-text section,
+  .case-say,
+  .case-in,
   .next {
     grid-template-columns: minmax(0, 1fr);
   }
-  .case-text .tools {
-    grid-column: 1;
+  .case-top {
+    background: linear-gradient(var(--light) 88%, var(--ink) 88%);
   }
-  .case-more.has-phone {
-    grid-template-columns: 1fr;
+  .has-phone .device {
+    width: 100%;
   }
-  .case-phone {
-    grid-column: 1;
-    grid-row: auto;
-    position: static;
-    width: 62%;
-    justify-self: center;
+  .case-stage.has-phone {
+    padding-bottom: 5.5rem;
+  }
+  .case-stage > .device-phone {
+    right: 4%;
+    bottom: 0.4rem;
+    width: 27vw;
+    padding: 0.25rem;
+    border-radius: 1.1rem;
+  }
+  .case-stage > .device-phone img {
+    border-radius: 0.9rem;
+  }
+  .scene-pic.is-phones {
+    aspect-ratio: 1.15;
   }
   .next img {
     width: 100%;

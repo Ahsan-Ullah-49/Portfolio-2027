@@ -23,19 +23,21 @@ const DEG = Math.PI / 180,
 type Home = [string, number, number, number, number];
 const wideTiles: Home[] = [
   ["react", -2.45, 0.75, 0.5, 1.1],
-  ["next", 2.75, 0.75, -0.2, 0.98],
-  ["gsap", 3.5, -1.0, 0.3, 0.82],
+  ["premiere", 2.55, 0.95, -0.2, 0.98],
+  ["gsap", 3.0, -1.55, 0.5, 0.8],
   ["javascript", -3.5, -0.28, 0.4, 0.8],
   ["tailwind", -2.75, -2.95, 1.4, 0.88],
   ["github", 2.9, -2.9, 1.4, 0.9],
+  ["figma", 3.5, -0.3, 0.2, 0.84],
 ];
 const tallTiles: Home[] = [
   ["react", -1.72, 0.95, 0.9, 0.74],
-  ["next", 1.75, 1.1, 0.8, 0.7],
+  ["premiere", 1.75, 1.1, 0.8, 0.7],
   ["gsap", -1.9, -0.98, 1.1, 0.54],
   ["tailwind", 1.9, -0.86, 1.2, 0.56],
   ["javascript", -1.98, 0.02, 0.9, 0.5],
   ["github", 1.98, 0.16, 0.9, 0.5],
+  ["figma", 0.95, 1.75, 0.4, 0.5],
 ];
 
 export function letter(d: string, cap: number) {

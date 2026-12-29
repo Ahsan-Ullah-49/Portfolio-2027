@@ -1,22 +1,15 @@
 import { gsap, scrollToY, ScrollTrigger } from "@/lib/motion";
-import { walkInSteps } from "@/lib/steps";
+import { magnet, makeSpring } from "@/lib/magnet";
 import { shotSrc, work } from "@/data/work";
 import { mount } from "@/three/kit";
 import type { RingInput, RingStage } from "@/three/ringScene";
 import { fillChain, LINKS } from "./Chain";
 import { point as aim } from "./Cursor";
-import { smooth, TURN } from "./wallFlat";
+import { TURN } from "./wallFlat";
 
-const LOOK = 1.5; // screens of scrolling in which the ring stands and the line under it fills
-export const IN = LOOK + 1.4; // and then the way to its inside
-
-/** How many names of the line are full when `gone` screens are scrolled. */
-const filled = (gone: number) => ((gone + 0.12) / (LOOK - 0.02)) * LINKS;
-/** Where the page rests: one stop for each name of the line, then one for each project. */
-export const stops = [
-  ...Array.from({ length: LINKS }, (_, i) => +(((i + 0.94) / LINKS) * (LOOK - 0.02) - 0.12).toFixed(4)),
-  ...work.map((_, i) => IN + i * TURN),
-];
+const LOOK = 0.6; // screens of scrolling in which the ring stands and the line under it fills
+export const IN = LOOK + 1; // and then the way to its inside
+const ALONE = 2.4; // seconds in which the line fills by itself when nobody scrolls
 
 /** The first screen opens without company: the ring is built after it, or at once when the visitor scrolls. */
 const quiet = () =>
@@ -38,12 +31,15 @@ export function wallDeep(el: HTMLElement) {
   const screen = () => box.offsetHeight;
   const canvas = el.querySelector<HTMLCanvasElement>(".deep")!,
     texts = [...el.querySelectorAll<HTMLElement>(".wall-text")],
-    bar = el.querySelector<HTMLElement>(".wall-bar i")!,
+    tabs = [...el.querySelectorAll<HTMLElement>(".wall-tabs button")],
     head = el.querySelector<HTMLElement>(".ring-head")!;
   const input: RingInput = { enter: 0, at: 0, spin: Math.PI + 0.5, nx: 0, ny: 0, rise: 0, over: -1 };
   let stage: RingStage | null = null,
     on = -2,
-    near = false;
+    near = false,
+    fresh = true,
+    fill = 0;
+  const spring = makeSpring(70, 15);
   el.classList.add("is-live", "is-deep");
   el.style.setProperty("--in", String(IN));
   const stop = mount(
@@ -85,21 +81,32 @@ export function wallDeep(el: HTMLElement) {
       glow();
     }
   };
-  const tick = () => {
+  const tick = (_ = 0, ms = 16) => {
     if (!near) return;
     if (rest && !grab && ++frames % 10 === 0) hover();
     const gone = -el.getBoundingClientRect().top / screen(),
       x = Math.min(work.length - 1, Math.max(0, (gone - IN) / TURN));
     input.rise = Math.min(1, Math.max(0, gone + 1));
-    input.enter = Math.min(1, Math.max(0, (gone - LOOK) / (IN - LOOK - 0.15)));
-    fillChain(head, Math.min(LINKS, Math.max(0, filled(gone))));
-    // Each project rests in the middle of its turn, and the wall moves between the rests.
-    input.at = Math.floor(x) + smooth(((x % 1) - 0.2) / 0.6);
+    input.enter = Math.min(1, Math.max(0, (gone - LOOK) / (IN - LOOK - 0.1)));
+    // The line starts by itself as soon as it can be seen, and scrolling makes it faster. It never jumps, so a hard turn of the wheel shows it too.
+    const s = Math.min(ms, 60) / 1000;
+    if (gone < -0.9) fill = 0;
+    else if (gone > -0.15 && input.enter < 0.3)
+      fill = Math.min(
+        LINKS,
+        Math.max(fill + (s * LINKS) / ALONE, Math.min((gone / LOOK) * LINKS, fill + s * 9)),
+      );
+    fillChain(head, fill);
+    const goal = magnet(x, 0.22);
+    input.at = fresh ? goal : spring(input.at, goal, ms, Math.max(3.4, Math.abs(goal - input.at) * 3));
+    fresh = false;
     head.style.opacity = String(1 - Math.min(1, input.enter * 4));
     head.style.transform = `translateY(${-input.enter * 26}vh)`;
     head.style.visibility = input.enter > 0.26 ? "hidden" : "";
-    bar.parentElement!.style.opacity = input.enter < 0.9 ? "0" : "1";
-    bar.style.transform = `scaleX(${input.enter < 1 ? 0 : (input.at + 1) / work.length})`;
+    tabs[0].parentElement!.classList.toggle("is-on", input.enter > 0.9);
+    tabs.forEach((b, n) =>
+      b.style.setProperty("--done", Math.min(1, Math.max(0, (gone - IN) / TURN - n + 0.5)).toFixed(3)),
+    );
     const i = input.enter > 0.9 ? Math.round(input.at) : -1;
     if (i !== on) {
       on = i;
@@ -107,22 +114,28 @@ export function wallDeep(el: HTMLElement) {
       texts.forEach((t, n) => {
         t.classList.toggle("is-on", n === i);
         t.classList.toggle("is-past", n < i);
+        tabs[n].setAttribute("aria-current", String(n === i));
       });
     }
   };
   const seen = new IntersectionObserver(
     ([e]) => {
       near = e.isIntersecting;
+      fresh = true;
       if (near) tick();
     },
     { rootMargin: "20% 0px" },
   );
   seen.observe(el);
-  const noSteps = walkInSteps(() => stops.map((s) => Math.round(el.offsetTop + s * screen())));
   gsap.ticker.add(tick);
 
   const goTo = (i: number, seconds: number) =>
     scrollToY(el.offsetTop + (IN + i * TURN) * screen() + 2, seconds);
+  const jump = tabs.map((b, i) => {
+    const f = () => goTo(i, 1.1);
+    b.addEventListener("click", f);
+    return f;
+  });
   // Outside: drag to turn. A click on a screen flies to it.
   const point = (e: PointerEvent): [number, number] => {
     const r = canvas.getBoundingClientRect();
@@ -205,9 +218,9 @@ export function wallDeep(el: HTMLElement) {
   ScrollTrigger.refresh();
   return () => {
     stop();
-    noSteps();
     seen.disconnect();
     gsap.ticker.remove(tick);
+    tabs.forEach((b, i) => b.removeEventListener("click", jump[i]));
     el.removeEventListener("focusin", follow);
     canvas.removeEventListener("pointerleave", leave);
     canvas.removeEventListener("pointerdown", down);

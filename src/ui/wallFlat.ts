@@ -1,7 +1,8 @@
 import { gsap, scrollToY, ScrollTrigger } from "@/lib/motion";
+import { magnet } from "@/lib/magnet";
 import { work } from "@/data/work";
 
-export const TURN = 0.95; // screens of scrolling for each project
+export const TURN = 0.6; // screens of scrolling for each project
 const STEP = 40; // degrees between two screens
 export const smooth = (t: number) => {
   const x = Math.min(1, Math.max(0, t));
@@ -13,7 +14,7 @@ export function wallFlat(el: HTMLElement) {
   const ring = el.querySelector<HTMLElement>(".ring")!,
     screens = [...ring.querySelectorAll<HTMLElement>(".screen")],
     texts = [...el.querySelectorAll<HTMLElement>(".wall-text")],
-    bar = el.querySelector<HTMLElement>(".wall-bar i")!;
+    tabs = [...el.querySelectorAll<HTMLElement>(".wall-tabs button")];
   let radius = 1,
     now = -1,
     on = -1,
@@ -28,13 +29,14 @@ export function wallFlat(el: HTMLElement) {
         s.style.setProperty("--dim", String(Math.min(0.72, far * 0.72)));
       }
     });
-    bar.style.transform = `scaleX(${(p + 1) / work.length})`;
+    tabs.forEach((b, n) => b.style.setProperty("--done", Math.min(1, Math.max(0, p - n + 1)).toFixed(3)));
     const i = Math.round(p);
     if (i !== on) {
       on = i;
       texts.forEach((t, n) => {
         t.classList.toggle("is-on", n === i);
         t.classList.toggle("is-past", n < i);
+        tabs[n].setAttribute("aria-current", String(n === i));
       });
     }
   };
@@ -45,8 +47,7 @@ export function wallFlat(el: HTMLElement) {
   const tick = () => {
     if (!near) return;
     const x = Math.min(work.length - 1, Math.max(0, -el.getBoundingClientRect().top / (innerHeight * TURN)));
-    // Each project rests in the middle of its turn, and the wall moves between the rests.
-    const goal = Math.floor(x) + smooth(((x % 1) - 0.22) / 0.56),
+    const goal = magnet(x),
       next = now < 0 || Math.abs(goal - now) < 0.0005 ? goal : now + (goal - now) * 0.24;
     if (next !== now) place((now = next));
   };
@@ -59,6 +60,13 @@ export function wallFlat(el: HTMLElement) {
   seen.observe(el);
   el.classList.add("is-live");
   el.style.setProperty("--in", "0");
+  tabs[0].parentElement!.classList.add("is-on");
+  const goTo = (i: number, seconds: number) => scrollToY(el.offsetTop + i * innerHeight * TURN, seconds),
+    turns = tabs.map((b, i) => {
+      const f = () => goTo(i, 1.1);
+      b.addEventListener("click", f);
+      return f;
+    });
   size();
   gsap.ticker.add(tick);
   window.addEventListener("resize", size);
@@ -67,14 +75,13 @@ export function wallFlat(el: HTMLElement) {
     if (i < 0 || i === on) return;
     e.preventDefault();
     e.stopPropagation();
-    scrollToY(el.offsetTop + i * innerHeight * TURN, 1.1);
+    goTo(i, 1.1);
   };
   ring.addEventListener("click", jump, true);
   // The Tab key walks through every project: the wall turns to the one whose button has the focus.
   const follow = (e: FocusEvent) => {
     const i = texts.findIndex((t) => t.contains(e.target as Node));
-    if (i >= 0 && i !== on && (e.target as HTMLElement).matches(":focus-visible"))
-      scrollToY(el.offsetTop + i * innerHeight * TURN, 0.8);
+    if (i >= 0 && i !== on && (e.target as HTMLElement).matches(":focus-visible")) goTo(i, 0.8);
   };
   el.addEventListener("focusin", follow);
   const ctx = gsap.context(
@@ -95,6 +102,7 @@ export function wallFlat(el: HTMLElement) {
     window.removeEventListener("resize", size);
     ring.removeEventListener("click", jump, true);
     el.removeEventListener("focusin", follow);
+    tabs.forEach((b, i) => b.removeEventListener("click", turns[i]));
     ctx.revert();
     el.classList.remove("is-live");
   };

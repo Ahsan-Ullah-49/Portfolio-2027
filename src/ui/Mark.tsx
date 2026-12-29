@@ -7,7 +7,7 @@ export const leaf = "M30.500 62C40 50.500 55 58.500 66 48.500 66.500 62.500 48 7
 export const Mark = () => (
   <svg className="mark" viewBox="0 0 100 100" aria-hidden="true">
     <circle cx="50" cy="50" r="50" fill="#1c2750" />
-    <g transform="translate(14 13.5) scale(.72)">
+    <g transform="translate(15.4 11.6) scale(.72)">
       <path d={letter} fill="#f1ebe2" />
       <path d={leaf} fill="#ff6b2c" />
     </g>

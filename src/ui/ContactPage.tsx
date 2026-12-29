@@ -1,91 +1,93 @@
 "use client";
+import { Kalam } from "next/font/google";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { site, whatsappLink } from "@/data/site";
 import { needs } from "@/data/order";
-import type { OrderInput, OrderStage } from "@/three/orderScene";
-import { mount } from "@/three/kit";
+import { site, whatsappLink } from "@/data/site";
+import { calm, gsap } from "@/lib/motion";
 import { sendMail } from "./brain";
-import { drawSite, SITE, useFont } from "./orderArt";
-import { hasGraphics } from "./painter";
 import { Footer } from "./Foot";
+import { post } from "./post";
+import { Postmark, Stamp } from "./Stamp";
+
+/** The visitor writes by hand on this page. */
+const hand = Kalam({
+  weight: "400",
+  subsets: ["latin"],
+  variable: "--hand",
+  display: "swap",
+  preload: false,
+});
 
 type Errors = { name?: string; email?: string; need?: string };
+type Gone = { title: string; text: string; way: "whatsapp" | "email" | "sent" };
 
 /**
- * While the visitor fills in the form, a site with their name is built on the screen beside it, and the room takes the colour of the kind of work.
+ * The contact form is a letter to him. A stamp says what the visitor needs, and the desk takes its colour. When the letter is sent, it is folded,
+ * goes into an envelope and flies away.
  * `method="dialog"` keeps the text out of the address if the page is used before its script runs.
  * WhatsApp opens with the text ready. Email goes through the back end in `agent/`. Without it, the mail app opens with the text ready.
  */
 export function ContactPage() {
   const root = useRef<HTMLElement>(null),
     form = useRef<HTMLFormElement>(null),
-    canvas = useRef<HTMLCanvasElement>(null),
-    flat = useRef<HTMLCanvasElement>(null);
-  const stage = useRef<OrderStage | null>(null),
-    input = useRef<OrderInput>({ type: needs[0].art, name: "", paint: needs[0].paint, nx: 0, ny: 0 });
+    stuck = useRef<HTMLDivElement>(null),
+    after = useRef<HTMLHeadingElement>(null),
+    flying = useRef<ReturnType<typeof post> | null>(null),
+    first = useRef(true);
   const [type, setType] = useState(0),
     [who, setWho] = useState(""),
-    [busy, setBusy] = useState(false);
+    [busy, setBusy] = useState(false),
+    [gone, setGone] = useState<Gone | null>(null);
   const [errors, setErrors] = useState<Errors>({}),
-    [note, setNote] = useState(""),
-    [deep, setDeep] = useState(false);
+    [note, setNote] = useState("");
 
-  useEffect(() => {
-    if (hasGraphics()) setDeep(true);
-  }, []);
-  useEffect(() => {
-    if (!deep) return;
-    const el = canvas.current!,
-      i = input.current;
-    const move = (e: PointerEvent) => {
-      if (e.pointerType === "mouse") {
-        i.nx = (e.clientX / innerWidth) * 2 - 1;
-        i.ny = (e.clientY / innerHeight) * 2 - 1;
-      }
-    };
-    window.addEventListener("pointermove", move, { passive: true });
-    const stop = mount(
-      el,
-      async () => {
-        const { orderScene } = await import("@/three/orderScene");
-        return (stage.current = await orderScene(el, i));
-      },
-      () => root.current?.classList.add("is-built"),
-    );
-    return () => {
-      stage.current = null;
-      window.removeEventListener("pointermove", move);
-      stop();
-    };
-  }, [deep]);
-
-  // A browser may keep what was typed when the page is loaded again. The screen follows the form, never the other way round.
+  // A browser may keep what was typed when the page is loaded again. The letter follows the form, never the other way round.
   useEffect(() => {
     const data = new FormData(form.current!);
     setType(Number(data.get("type")) || 0);
     setWho(String(data.get("name") ?? ""));
+    return () => flying.current?.end();
   }, []);
-  useEffect(() => {
-    const i = input.current,
-      { art, paint } = needs[type],
-      turned = i.type !== art;
-    Object.assign(i, { type: art, name: who, paint });
-    if (turned) stage.current?.turn();
-    else stage.current?.paint(0.45);
-    if (deep) return;
-    let gone = false;
-    document.fonts.ready.then(() => {
-      const c = flat.current?.getContext("2d");
-      if (gone || !c) return;
-      useFont(getComputedStyle(document.body).fontFamily);
-      drawSite(c, art, who, paint);
-    });
-    return () => {
-      gone = true;
-    };
-  }, [type, who, deep]);
 
-  // The logo and the label of the menu hang in the same room, so they change when the room is light.
+  // The chosen stamp jumps from its sheet onto the letter.
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    const el = stuck.current!,
+      from = root.current!.querySelector(".pick :checked + .stamp");
+    if (calm() || !from) return;
+    gsap.killTweensOf(el);
+    gsap.set(el, { clearProps: "transform" });
+    const a = from.getBoundingClientRect(),
+      b = el.getBoundingClientRect();
+    const line = gsap
+      .timeline()
+      .fromTo(
+        el,
+        {
+          x: a.left + a.width / 2 - b.left - b.width / 2,
+          y: a.top + a.height / 2 - b.top - b.height / 2,
+          scale: a.width / b.width,
+          rotate: -16,
+        },
+        { x: 0, y: 0, rotate: 5, duration: 0.62, ease: "travel" },
+      )
+      .to(el, { scale: 1.45, duration: 0.31, ease: "sine.out" }, 0)
+      .to(el, { scale: 1, duration: 0.31, ease: "power3.in" }, 0.31)
+      .fromTo(
+        el.querySelector(".postmark"),
+        { autoAlpha: 0, scale: 1.8 },
+        { autoAlpha: 1, scale: 1, duration: 0.18, ease: "power3.in" },
+        0.85,
+      );
+    return () => {
+      line.progress(1);
+    };
+  }, [type]);
+
+  // The logo and the label of the menu lie on the same desk, so they change when it is light.
   useEffect(() => {
     const html = document.documentElement,
       { paint, word } = needs[type];
@@ -93,6 +95,23 @@ export function ContactPage() {
     html.classList.toggle("room-orange", word === "Business website");
     return () => html.classList.remove("room-light", "room-orange");
   }, [type]);
+
+  useEffect(() => {
+    if (!gone) return;
+    flying.current?.end();
+    flying.current = null;
+    after.current?.focus({ preventScroll: true });
+    after.current?.parentElement?.scrollIntoView({ block: "center", behavior: "instant" });
+  }, [gone]);
+
+  const p = needs[type].paint,
+    room = { "--room": p.main, "--on": p.on, "--dark": p.dark };
+  const fly = async () => {
+    if (calm()) return;
+    const el = stuck.current!;
+    flying.current = post(form.current!, el.querySelector(".stamp")!, el.querySelector(".postmark")!, room);
+    await flying.current.done;
+  };
 
   const send = async (way: "whatsapp" | "email") => {
     if (busy) return;
@@ -124,110 +143,111 @@ export function ContactPage() {
       .join("\n");
     if (way === "whatsapp") {
       window.open(whatsappLink(letter), "_blank", "noopener");
-      stage.current?.sent();
-      return setNote("WhatsApp is open with your message. Press send there.");
+      setBusy(true);
+      await fly();
+      setBusy(false);
+      return setGone({
+        title: "One more click",
+        text: "WhatsApp is open with your message. Press send there.",
+        way,
+      });
     }
     setBusy(true);
     setNote("Sending your message.");
-    const sent = await sendMail({ name, email, kind, need, site: text("site") });
+    const [sent] = await Promise.all([sendMail({ name, email, kind, need, site: text("site") }), fly()]);
     setBusy(false);
-    stage.current?.sent();
+    setNote("");
     if (sent) {
-      setNote(`Thank you, ${name}. Your message is sent. I will answer to ${email}.`);
+      setGone({
+        title: `Thank you, ${name}`,
+        text: `Your message is sent. I will answer to ${email}.`,
+        way: "sent",
+      });
       form.current?.reset();
       setType(0);
       setWho("");
       return;
     }
     location.href = `mailto:${site.email}?subject=${encodeURIComponent(`${kind}: message from ${name}`)}&body=${encodeURIComponent(letter)}`;
-    setNote("Your mail app is open with your message. Press send there.");
+    setGone({
+      title: "One more click",
+      text: "Your mail app is open with your message. Press send there.",
+      way,
+    });
   };
 
-  const p = needs[type].paint;
   return (
-    <main className="contact-page">
+    <main className={`contact-page ${hand.variable}`}>
       <div className="upper">
-        <section
-          ref={root}
-          className={`order ${deep ? "is-deep" : ""}`}
-          style={{ "--room": p.main, "--on": p.on, "--dark": p.dark } as CSSProperties}
-        >
-          <div className="order-view" aria-hidden="true">
-            {deep ? (
-              <canvas key="deep" ref={canvas} />
-            ) : (
-              <canvas key="flat" ref={flat} className="order-flat" width={SITE[0]} height={SITE[1]} />
-            )}
+        <section ref={root} className={`order ${gone ? "is-gone" : ""}`} style={room as CSSProperties}>
+          <div className="order-side">
+            <h1 className="big" data-rise>
+              Write me a letter
+            </h1>
+            <p>Take a stamp, write a few lines and send it. Asking is free.</p>
+            <fieldset form="letter" className="stamps">
+              <legend>What do you need?</legend>
+              <div>
+                {needs.map((n, i) => (
+                  <label key={n.t} className="pick">
+                    <input
+                      type="radio"
+                      name="type"
+                      form="letter"
+                      value={i}
+                      defaultChecked={!i}
+                      aria-label={n.t}
+                      onChange={() => setType(i)}
+                    />
+                    <Stamp name={n.t} picture={n.art} paint={n.paint} />
+                  </label>
+                ))}
+              </div>
+            </fieldset>
           </div>
           <div className="order-main">
-            <h1 className="big" data-rise>
-              What are we building?
-            </h1>
             <form
               ref={form}
-              className="order-sheet"
+              id="letter"
+              className="letter"
               method="dialog"
               noValidate
+              inert={!!gone}
+              onInput={(e) => {
+                const { name, value } = e.target as HTMLInputElement;
+                if (value.trim() && errors[name as keyof Errors]) setErrors({ ...errors, [name]: undefined });
+              }}
               onSubmit={(e) => {
                 e.preventDefault();
                 send("whatsapp");
               }}
             >
-              <fieldset>
-                <legend>What do you need?</legend>
-                <div className="order-keys">
-                  {needs.map((n, i) => (
-                    <label key={n.t}>
-                      <input
-                        type="radio"
-                        name="type"
-                        value={i}
-                        defaultChecked={!i}
-                        onChange={() => setType(i)}
-                      />
-                      <span>{n.t}</span>
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-              <div className="order-two">
-                <div>
-                  <label htmlFor="name">Your name</label>
-                  <input
-                    id="name"
-                    name="name"
-                    autoComplete="name"
-                    maxLength={80}
-                    aria-invalid={!!errors.name}
-                    aria-describedby="name-error"
-                    onChange={(e) => setWho(e.target.value)}
-                  />
-                  <p className="error" id="name-error" role="alert">
-                    {errors.name}
-                  </p>
-                </div>
-                <div>
-                  <label htmlFor="email">Your email</label>
-                  <input
-                    id="email"
-                    name="email"
-                    type="email"
-                    inputMode="email"
-                    autoComplete="email"
-                    maxLength={160}
-                    aria-invalid={!!errors.email}
-                    aria-describedby="email-error"
-                  />
-                  <p className="error" id="email-error" role="alert">
-                    {errors.email}
-                  </p>
-                </div>
+              <div ref={stuck} className="letter-stamp" aria-hidden="true">
+                <Stamp name={needs[type].t} picture={needs[type].art} paint={p} />
+                <Postmark />
               </div>
-              <p className="trap" aria-hidden="true">
-                <label htmlFor="site">Leave this empty</label>
-                <input id="site" name="site" tabIndex={-1} autoComplete="off" />
+              <p className="letter-hello">Hello Ahsan,</p>
+              <div className="letter-line">
+                <label htmlFor="name">my name is</label>
+                <input
+                  id="name"
+                  name="name"
+                  autoComplete="name"
+                  maxLength={80}
+                  aria-invalid={!!errors.name}
+                  aria-describedby="name-error"
+                  onChange={(e) => setWho(e.target.value)}
+                />
+              </div>
+              <p className="error" id="name-error" role="alert">
+                {errors.name}
               </p>
-              <label htmlFor="need">Your message</label>
+              <p className="letter-line">
+                and I need <b key={type}>{needs[type].say}</b>
+              </p>
+              <label className="letter-more" htmlFor="need">
+                Here is what I have in mind:
+              </label>
               <textarea
                 id="need"
                 name="need"
@@ -239,8 +259,31 @@ export function ContactPage() {
               <p className="error" id="need-error" role="alert">
                 {errors.need}
               </p>
+              <div className="letter-line">
+                <label htmlFor="email">Please answer me at</label>
+                <input
+                  id="email"
+                  name="email"
+                  type="email"
+                  inputMode="email"
+                  autoComplete="email"
+                  maxLength={160}
+                  aria-invalid={!!errors.email}
+                  aria-describedby="email-error"
+                />
+              </div>
+              <p className="error" id="email-error" role="alert">
+                {errors.email}
+              </p>
+              <p className="trap" aria-hidden="true">
+                <label htmlFor="site">Leave this empty</label>
+                <input id="site" name="site" tabIndex={-1} autoComplete="off" />
+              </p>
+              <p className="letter-sign" aria-hidden="true">
+                {who.trim()}
+              </p>
               <div className="acts">
-                <button type="submit" className="btn btn-solid">
+                <button type="submit" className="btn btn-solid" aria-disabled={busy}>
                   <span>Send on WhatsApp</span>
                 </button>
                 <button
@@ -249,23 +292,32 @@ export function ContactPage() {
                   aria-disabled={busy}
                   onClick={() => send("email")}
                 >
-                  <span>{busy ? "Sending" : "Send by email"}</span>
+                  <span>Send by email</span>
                 </button>
               </div>
-              <p className="note" role="status">
-                {note}
-              </p>
             </form>
-            <div className="order-ways">
-              <p>
-                Asking is free. You can also write to me directly:{" "}
-                <a href={`mailto:${site.email}`}>{site.email}</a> or{" "}
-                <a href={whatsappLink()} target="_blank" rel="noreferrer">
-                  WhatsApp {site.whatsapp.label}
-                </a>
-              </p>
-            </div>
+            {gone && (
+              <div className="letter-gone">
+                <Postmark />
+                <h2 ref={after} tabIndex={-1}>
+                  {gone.title}
+                </h2>
+                <p>{gone.text}</p>
+                <button type="button" className="btn btn-ink" onClick={() => setGone(null)}>
+                  <span>{gone.way === "sent" ? "Write another letter" : "Back to my letter"}</span>
+                </button>
+              </div>
+            )}
+            <p className="note" role="status">
+              {note}
+            </p>
           </div>
+          <p className="order-ways">
+            Or write to me directly: <a href={`mailto:${site.email}`}>{site.email}</a> or{" "}
+            <a href={whatsappLink()} target="_blank" rel="noreferrer">
+              WhatsApp {site.whatsapp.label}
+            </a>
+          </p>
         </section>
       </div>
       <Footer />

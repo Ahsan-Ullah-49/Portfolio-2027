@@ -2,6 +2,8 @@
 /* Services: a laptop in the middle of a room that changes its colour. Behind it run the big words, and each service comes out of the screen. */
 .make {
   position: relative;
+  z-index: 1;
+  background: var(--ink);
 }
 .make-stage {
   position: relative;
@@ -98,7 +100,9 @@
 }
 @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
   .make {
-    height: calc((var(--turns) + 2.75) * 100svh);
+    /* It slides over the last picture of the steps, so the page never stands still between the two. */
+    margin-top: -100svh;
+    height: calc((var(--turns) * 0.62 + 2.75) * 100svh);
   }
 }
 .is-3d .make-stage {

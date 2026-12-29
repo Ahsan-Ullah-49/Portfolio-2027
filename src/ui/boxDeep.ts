@@ -54,17 +54,17 @@ export function boxDeep(
     if (!near || !stage) return;
     const r = el.getBoundingClientRect(),
       gone = 1 - r.top / innerHeight;
-    input.rise = Math.min(1, Math.max(0, (gone - 0.25) / 0.7));
-    if (!landed && gone > 0.42) {
+    input.rise = Math.min(1, Math.max(0, (gone - 0.15) / 0.6));
+    if (!landed && gone > 0.3) {
       landed = true;
       stage.drop();
-      gsap.fromTo(input, { wave: -2.4 }, { wave: 2.4, duration: 1.5, delay: 0.35, ease: "power1.inOut" });
-      wait = 1.9;
+      gsap.fromTo(input, { wave: -2.4 }, { wave: 2.4, duration: 1.2, delay: 0.25, ease: "power1.inOut" });
+      wait = 0.95;
     }
-    if (mine || !landed || document.hidden || gone < 0.8 || r.bottom < innerHeight * 0.5) return;
+    if (mine || !landed || document.hidden || gone < 0.55 || r.bottom < innerHeight * 0.5) return;
     wait -= Math.min(ms, 50) / 1000;
     if (wait > 0) return;
-    wait = 3;
+    wait = 2.1;
     if (turn === order.length) {
       turn = 0;
       order = shuffle();

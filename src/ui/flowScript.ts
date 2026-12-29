@@ -475,6 +475,27 @@ export const houseAt = (t: number) =>
       ? Math.min(17, Math.floor(((t - 3.34) / 0.6) * 18))
       : 18 + (Math.floor(Math.min(1, (t - 4) / 1.9) * 24) % 24);
 
+// After the last step the team leaves the finished site. Its first visitor comes, and books.
+for (let i = 0; i < BITS; i++) {
+  key(`bit-${i}`, 6, {});
+  key(`bit-${i}`, 6.3, { y: poseAt(`bit-${i}`, 6).y + 14, o: 0 }, "in");
+}
+(Object.keys(home) as Who[]).forEach((who) => {
+  const p = poseAt(`cur-${who}`, 6);
+  cur(who, 6, p.x, p.y);
+  cur(who, 6.32, 31 + (p.x - 31) * 1.5, 18.5 + (p.y - 18.5) * 1.6, { o: 0 }, "in");
+});
+key("guest", 6.5, { x: 66, y: 40, z: 10, s: 1.3, o: 0 });
+key("guest", 6.54, { o: 1 });
+key("guest", 6.86, { x: 15, y: 32.4 }, "out");
+key("guest", 6.9, { s: 0.95 }, "in");
+key("guest", 6.97, { s: 1.3 }, "out");
+key("order", 6.88, {});
+key("order", 6.91, { s: 1.1, x: 2.05, y: 15.35 }, "in");
+key("order", 7, { s: 1.2, x: 1.6, y: 15.2 }, "back");
+/** The booking comes in at this time. */
+export const BOOKED = 6.95;
+
 // The room: the camera moves around the screen all the time.
 key("rig", -2, { rx: 34, ry: 30, r: -6, y: 6, s: 0.72 });
 key("rig", -1, { rx: 20, ry: 26, r: -2, y: 1, s: 0.84 });

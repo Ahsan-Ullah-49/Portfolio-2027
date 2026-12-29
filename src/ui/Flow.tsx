@@ -1,9 +1,11 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { calm, gsap, scrollToY, ScrollTrigger } from "@/lib/motion";
+import { icons } from "@/data/icons";
 import { steps } from "@/data/steps";
 import {
   BITS,
+  BOOKED,
   css,
   cursors,
   holds,
@@ -23,10 +25,11 @@ import { Mark } from "./Mark";
 
 /** Screens of scrolling for pulling the section in, for that and drawing the screen, and for each step. The height in styles/steps.css follows these. */
 const N = steps.length,
-  PULL = 0.7,
-  FIRST = 2,
-  LONG = 0.95,
-  END = 6;
+  PULL = 0.6,
+  FIRST = 1.6,
+  LONG = 0.72,
+  END = 6,
+  LAST = 7.1; // the first visitor of the finished site
 /** The page is written with the last picture of the script, so it is complete without any script. */
 const k = (name: string) => ({ "data-k": name, style: css(poseAt(name, END)) });
 const box = (p: Part) => {
@@ -107,7 +110,8 @@ export function Flow() {
       pub = el.querySelector<HTMLElement>(".app-go")!,
       note = el.querySelector<HTMLElement>(".note-pin")!,
       sheet = el.querySelector<HTMLElement>(".flow-stage")!,
-      puller = el.querySelector<HTMLElement>(".flow-pull")!;
+      puller = el.querySelector<HTMLElement>(".flow-pull")!,
+      win = el.querySelector<HTMLElement>(".flow-win")!;
     const strokes = [...el.querySelectorAll<SVGElement>("[data-line]")].map((node) => ({
       node,
       name: node.dataset.line!,
@@ -132,7 +136,7 @@ export function Flow() {
             ? -1.5
             : gone < FIRST
               ? -1.5 + ((gone - PULL) / (FIRST - PULL)) * 1.5
-              : Math.min(END, (gone - FIRST) / LONG);
+              : Math.min(LAST, (gone - FIRST) / LONG);
       // The hands trail the scroll a little, so a hard turn of the wheel still looks like work.
       now += (want - now) * (1 - Math.exp(-Math.min(ms, 50) / 110));
       if (Math.abs(want - now) < 0.0004) now = want;
@@ -153,6 +157,7 @@ export function Flow() {
         puller.style.transform = `translate3d(${(left + (1 - come) * 14 - Math.max(0, pull - 0.9) * 90).toFixed(3)}vw, ${((1 - come) * 24 + Math.sin(pull * 5) * 3).toFixed(2)}vh, 0) scale(${pull > 0.01 && pull < 0.99 ? 0.88 : 1})`;
         puller.style.visibility = come > 0 && pull < 0.999 ? "visible" : "hidden";
       }
+      win.classList.toggle("is-on", now >= BOOKED);
       for (const l of strokes) {
         const p = poseAt(l.name, now);
         l.node.style.strokeDashoffset = (1 - p.c).toFixed(4);
@@ -194,7 +199,7 @@ export function Flow() {
       grounds.forEach((g, n) => {
         const t = n ? Math.min(1, Math.max(0, (now - n + 0.45) / 0.9)) : 1;
         g.style.opacity = (t * t * (3 - 2 * t)).toFixed(3);
-        g.style.visibility = t > 0 && now - n < 1.6 ? "visible" : "hidden";
+        g.style.visibility = t > 0 && (n === N - 1 || now - n < 1.6) ? "visible" : "hidden";
       });
       lamps.forEach((l) => l.node.classList.toggle("is-lit", now >= l.t));
       pub.classList.toggle("is-live", now >= 5.14);
@@ -374,7 +379,28 @@ export function Flow() {
                     <span style={{ background: c }}>{name}</span>
                   </div>
                 ))}
+                <div {...k("guest")} className="hand">
+                  <svg viewBox="0 0 24 24">
+                    <path
+                      d="M2 2 21 9.500 12.800 12.800 9.500 21z"
+                      fill="#35c46a"
+                      stroke="#0d1019"
+                      strokeWidth="1.6"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                  <span style={{ background: "#35c46a" }}>A new customer</span>
+                </div>
               </div>
+            </div>
+          </div>
+          <div className="flow-win" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d={icons.whatsapp} />
+            </svg>
+            <div>
+              <b>New visit booked</b>
+              <span>Saturday, 4 pm. The site did this by itself.</span>
             </div>
           </div>
           <div className="flow-bar" aria-hidden="true">

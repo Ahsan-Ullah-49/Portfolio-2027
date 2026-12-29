@@ -5,7 +5,7 @@ export const site = {
   city: "Okara",
   country: "Pakistan",
   url: process.env.NEXT_PUBLIC_SITE_URL || "https://ahsanullahafzal.com",
-  email: "a.ueditor4950@gmail.com",
+  email: "ahsanullahofficial49@gmail.com",
   whatsapp: { label: "+92 320 7308858", number: "923207308858" },
   github: "https://github.com/Ahsan-Ullah-49",
   /** Add an address when the profile exists. Without one, the footer shows the icon but does not link it. */

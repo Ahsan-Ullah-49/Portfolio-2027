@@ -36,6 +36,15 @@
   position: sticky;
   bottom: 0;
 }
+/* A last page that is higher than the screen, as on phones, comes out slower than the sheet goes up. So the site lifts off it there too. */
+main:not(.is-under) > .foot {
+  translate: 0 calc((1 - var(--open)) * -46svh);
+}
+@media (prefers-reduced-motion: reduce) {
+  main:not(.is-under) > .foot {
+    translate: none;
+  }
+}
 .foot > canvas {
   position: absolute;
   inset: 0;
@@ -51,7 +60,7 @@
   position: relative;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
-  padding: clamp(1.5rem, 4.6vh, 3.2rem) clamp(1.2rem, 3vw, 3.6rem) 0;
+  padding: clamp(0.8rem, 2.2vh, 1.5rem) clamp(0.8rem, 1.5vw, 1.6rem) 0;
   border-radius: clamp(1.8rem, 3.6vw, 3.6rem) clamp(1.8rem, 3.6vw, 3.6rem) 0 0;
   margin-bottom: -1px;
   pointer-events: none;
@@ -65,34 +74,71 @@
   -webkit-backdrop-filter: blur(18px);
   backdrop-filter: blur(18px);
 }
+/* The words stand on a plate of one soft material. What can be pressed stands out of it, and what holds a sign is pushed in. */
 .foot-top {
+  --soft: #ece2d3;
+  --up: 0.42rem 0.42rem 0.9rem #c3b49c, -0.42rem -0.42rem 0.9rem #fffdf8;
+  --in: inset 0.24rem 0.24rem 0.5rem #c3b49c, inset -0.24rem -0.24rem 0.5rem #fffdf8;
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) auto;
-  align-items: end;
-  gap: 1.5rem clamp(1.5rem, 3.4vw, 4.5rem);
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(0.7rem, 2vh, 1.4rem) clamp(1.5rem, 3.2vw, 4.2rem);
+  padding: clamp(0.8rem, 2.2vh, 1.6rem) clamp(1.3rem, 2.4vw, 2.8rem) clamp(1rem, 2.6vh, 1.8rem);
+  border-radius: clamp(1.4rem, 2.6vw, 2.6rem);
+  background: var(--soft);
 }
+/* His sign and his name are one logo. */
 .foot-logo {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
   width: fit-content;
-  margin-bottom: clamp(0.3rem, 1.4vh, 1rem);
-  border-radius: 50%;
+  border-radius: 1rem;
+  text-decoration: none;
+  font-size: clamp(1.35rem, 1.9vw, 1.9rem);
+  font-weight: 850;
+  font-stretch: 108%;
+  letter-spacing: -0.035em;
+  line-height: 1;
+}
+.foot-logo small {
+  display: block;
+  margin-top: 0.32rem;
+  color: #55493a;
+  font-size: 0.92rem;
+  font-weight: 650;
+  font-stretch: 100%;
+  letter-spacing: 0;
 }
 .foot-logo .mark {
-  width: clamp(2.9rem, 7.4vh, 4.6rem);
+  flex: none;
+  width: clamp(3rem, 7vh, 3.9rem);
+  box-shadow:
+    0 0 0 0.3rem var(--soft),
+    0.42rem 0.42rem 0.9rem 0.2rem #c3b49c,
+    -0.42rem -0.42rem 0.9rem 0.2rem #fffdf8;
   transition: rotate 0.9s var(--settle);
 }
-.foot-logo .mark g {
-  transform-origin: 50px 50px;
-}
 .foot h2 {
-  font-size: clamp(2.6rem, min(6vw, 12vh), 6.2rem);
-  line-height: 0.98;
-  margin-bottom: 0.2em;
+  grid-column: 2 / -1;
+  justify-self: center;
+  font-size: clamp(2.8rem, min(5.2vw, 10vh), 5.6rem);
+  line-height: 1.04;
   white-space: nowrap;
 }
+/* Pressed out of the plate: the word has the colour of the material, only light and shadow draw it. */
+.foot h2 span {
+  color: #e9ddcb;
+  text-shadow:
+    -0.022em -0.022em 0.02em #fffefb,
+    -0.05em -0.05em 0.09em #fffefb,
+    0.02em 0.02em 0.02em #a08c6d,
+    0.045em 0.05em 0.07em #a8967a,
+    0.08em 0.09em 0.16em #b9a88d;
+}
 .foot h3 {
-  margin-bottom: 0.45rem;
+  margin-bottom: 0.3rem;
   color: var(--deep);
   font-size: 1.18rem;
   font-weight: 800;
@@ -104,59 +150,92 @@
   font-size: 0.95rem;
 }
 .foot-keys {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
+  display: grid;
+  gap: 0.7rem;
+}
+.foot-hello .foot-keys {
+  width: min(100%, 25rem);
 }
 .foot-key {
-  --plate: 2.9rem;
   position: relative;
-  display: inline-flex;
+  isolation: isolate;
+  display: flex;
   align-items: center;
-  height: 2.9rem;
+  gap: 0.85rem;
+  min-height: 3rem;
+  padding: 0.2rem 1.2rem 0.35rem 0.45rem;
   overflow: hidden;
-  border-radius: 0.8rem;
-  background: var(--navy);
-  color: var(--oat);
-  font-weight: 700;
+  border-radius: 1.65rem;
+  background: var(--soft);
+  box-shadow: var(--up);
+  font-weight: 750;
   font-size: 1rem;
+  line-height: 1.15;
   text-decoration: none;
   white-space: nowrap;
+  transition: box-shadow 0.35s;
+}
+.foot-hello .foot-key {
+  min-height: 3.4rem;
+  border-radius: 1.7rem;
 }
 .foot-key::before {
   content: "";
   position: absolute;
+  z-index: -1;
   inset: 0;
   background: var(--key);
-  clip-path: inset(0 calc(100% - var(--plate)) 0 0 round 0 0.8rem 0.8rem 0);
-  transition: clip-path 0.55s var(--travel);
+  clip-path: circle(0 at 1.8rem 50%);
+  transition: clip-path 0.6s var(--travel);
+}
+.foot-key i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  box-shadow: var(--in);
+  transition: box-shadow 0.3s;
+}
+.foot-hello .foot-key i {
+  width: 2.7rem;
+  height: 2.7rem;
 }
 .foot-key .icon {
-  position: relative;
-  flex: none;
-  width: 1.35rem;
-  margin-inline: calc((var(--plate) - 1.35rem) / 2);
-  fill: var(--sign, var(--ink));
-  transition: transform 0.6s cubic-bezier(0.3, 1.7, 0.5, 1);
+  width: 1.45rem;
+  fill: var(--sign);
+  transition:
+    transform 0.6s cubic-bezier(0.3, 1.7, 0.5, 1),
+    fill 0.25s;
+}
+.foot-key small {
+  display: block;
+  color: #5d503f;
+  font-size: 0.86rem;
+  font-weight: 650;
+  transition: color 0.25s;
 }
 .foot-key span {
-  position: relative;
-  padding: 0 1.1rem 0 0.75rem;
   transition:
     transform 0.55s var(--settle),
-    color 0.3s 0.1s;
+    color 0.25s 0.08s;
 }
 .is-whatsapp {
   --key: #25d366;
+  --sign: #128c4a;
 }
 .is-mail {
   --key: var(--orange);
+  --sign: #d9430b;
 }
 .is-github {
-  --key: var(--oat);
+  --key: #1b1f27;
+  --sign: #1b1f27;
 }
 .is-file {
   --key: #ffc24a;
+  --sign: #a86400;
 }
 .foot nav {
   display: grid;
@@ -168,7 +247,7 @@
 .foot li a {
   position: relative;
   display: inline-block;
-  padding: 0.2rem 0;
+  padding: 0.12rem 0;
   text-decoration: none;
   white-space: nowrap;
 }
@@ -190,77 +269,74 @@
 }
 .foot-more-ways {
   display: grid;
-  gap: 0.9rem;
-}
-.foot-more-ways .foot-keys {
-  flex-direction: column;
+  gap: 0.95rem;
 }
 .foot-social {
   display: flex;
-  gap: 0.45rem;
+  gap: 0.7rem;
 }
-.foot-social :is(a, span) {
+.foot li:is(.is-instagram, .is-facebook, .is-tiktok, .is-youtube, .is-linkedin) :is(a, span) {
   position: relative;
+  isolation: isolate;
   display: grid;
   place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
+  width: 2.75rem;
+  height: 2.75rem;
   padding: 0;
   overflow: hidden;
-  border-radius: 0.8rem;
-  background: var(--navy);
+  border-radius: 0.95rem;
+  background: var(--soft);
+  box-shadow: var(--up);
   pointer-events: auto;
   transition:
     transform 0.5s cubic-bezier(0.3, 1.7, 0.5, 1),
-    border-radius 0.4s;
-}
-/* The colour of the brand rises like water. */
-.foot-social :is(a, span)::before {
-  content: "";
-  position: absolute;
-  left: -40%;
-  top: 0;
-  width: 180%;
-  height: 220%;
-  border-radius: 42%;
-  background: var(--key);
-  transform: translateY(52%) rotate(0deg);
-  transition: transform 0.75s var(--settle);
+    box-shadow 0.3s;
 }
 .foot-social .icon {
-  position: relative;
-  width: 1.2rem;
-  fill: var(--oat);
+  width: 1.4rem;
+  overflow: visible;
   transition: transform 0.6s cubic-bezier(0.3, 1.7, 0.5, 1);
 }
-.foot-social .is-instagram {
-  --key: #d6249f;
+.is-instagram .brand {
+  fill: url("#insta");
 }
-.foot-social .is-facebook {
-  --key: #0866ff;
+.is-facebook .brand {
+  fill: #0866ff;
 }
-.foot-social .is-tiktok {
-  --key: #ee1d52;
+.is-tiktok .brand {
+  fill: #0d0d10;
 }
-.foot-social .is-youtube {
-  --key: #f00;
+.is-youtube .brand {
+  fill: #f00;
 }
-.foot-social .is-linkedin {
-  --key: #0a66c2;
+.is-linkedin .brand {
+  fill: #0a66c2;
 }
 @media (hover: hover) {
   .foot-logo:hover .mark {
     rotate: 360deg;
   }
   .foot-key:hover::before {
-    clip-path: inset(0 0 0 0 round 0 0 0 0);
+    clip-path: circle(150% at 1.8rem 50%);
+  }
+  .foot-key:hover i {
+    box-shadow: none;
   }
   .foot-key:hover .icon {
-    transform: rotate(-12deg) scale(1.18);
+    transform: rotate(-12deg) scale(1.2);
+    fill: var(--ink);
   }
   .foot-key:hover span {
+    transform: translateX(0.25rem);
+  }
+  .foot-key:hover small {
     color: var(--ink);
-    transform: translateX(0.2rem);
+  }
+  .foot-key.is-github:hover :is(.icon, small) {
+    fill: #fff;
+  }
+  .foot-key.is-github:hover span {
+    color: #fff;
   }
   .foot nav a:hover span {
     transform: translateX(1.5rem);
@@ -269,19 +345,23 @@
   .foot nav a:hover svg {
     transform: translateY(-50%) rotate(0) scale(1);
   }
-  .foot-social :is(a, span):hover {
-    transform: translateY(-0.45rem) rotate(-6deg);
-    border-radius: 1.2rem;
-  }
-  .foot-social :is(a, span):hover::before {
-    transform: translateY(-20%) rotate(70deg);
+  .foot .foot-social li :is(a, span):hover {
+    transform: translateY(-0.35rem);
+    box-shadow:
+      0.6rem 0.8rem 1.3rem #b7a78d,
+      -0.42rem -0.42rem 0.9rem #fffdf8;
   }
   .foot-social :is(a, span):hover .icon {
-    transform: scale(1.22) rotate(6deg);
+    transform: scale(1.3) rotate(-9deg);
   }
   .foot-fix:hover {
     color: #ffc24a;
   }
+}
+/* A pressed key goes into the plate. */
+.foot-key:active,
+.foot .foot-social li a:active {
+  box-shadow: var(--in);
 }
 .foot-up {
   position: relative;

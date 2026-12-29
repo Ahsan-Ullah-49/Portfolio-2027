@@ -1,6 +1,8 @@
 import type { Painter } from "./tiles3d";
 
 export const tileSrc = (id: string) => `/tiles/${id}.webp`;
+/** For a small `<img>`: 208 pixels wide and without loss. Some graphics cards break the larger pictures into blocks when they shrink them. */
+export const tileSmall = (id: string) => `/tiles/small/${id}.webp`;
 
 /** Real 3D needs a graphics chip. Without one the same tiles are drawn from sharp pictures. */
 export function hasGraphics() {

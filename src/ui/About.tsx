@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useRef } from "react";
-import { path } from "@/data/path";
 import { site } from "@/data/site";
 import { calm, gsap, ScrollTrigger, SplitText } from "@/lib/motion";
 import type { BadgeStage } from "@/three/badgeScene";
@@ -8,63 +7,11 @@ import { mount } from "@/three/kit";
 import type { KnitInput } from "@/three/knitScene";
 import { point } from "./Cursor";
 import { hasGraphics } from "./painter";
+import { Path } from "./Path";
 import { Button } from "./Shell";
 
 const lead =
   "Hi, I am Ahsan. I build 3D websites that people remember, and AI automation that takes the boring work away.";
-
-/** The small picture of a step. It stands right above the pointer, hangs behind it a little, and tilts with the speed of the hand. */
-function cards(el: HTMLElement) {
-  const card = el.querySelector<HTMLElement>(".path-card")!,
-    img = card.querySelector("img")!,
-    note = card.querySelector("b")!;
-  const p = { x: 0, y: 0, tx: 0, ty: 0, r: 0 };
-  const list = el.querySelector<HTMLElement>(".path")!;
-  let on: HTMLElement | null = null;
-  const tick = () => {
-    const dx = p.tx - p.x;
-    p.x += dx * 0.16;
-    p.y += (p.ty - p.y) * 0.16;
-    p.r += (Math.max(-16, Math.min(16, dx * 0.12)) - p.r) * 0.14;
-    card.style.transform = `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0) rotate(${(p.r * 0.5 - 3).toFixed(2)}deg) rotateY(${(p.r * 1.6).toFixed(2)}deg)`;
-  };
-  const aim = (e: PointerEvent) => {
-    const w = card.offsetWidth,
-      h = card.offsetHeight;
-    p.tx = Math.min(innerWidth - w - 12, Math.max(12, e.clientX - w / 2));
-    p.ty = e.clientY - h - 22 < 8 ? e.clientY + 26 : e.clientY - h - 22;
-  };
-  const hide = () => {
-    on = null;
-    card.classList.remove("is-on");
-  };
-  const move = (e: PointerEvent) => {
-    const li = (e.target as HTMLElement).closest<HTMLElement>(".path li");
-    if (!li?.dataset.pic) return hide();
-    aim(e);
-    if (li === on) return;
-    if (!on) {
-      p.x = p.tx;
-      p.y = p.ty + 40;
-    }
-    on = li;
-    if (img.getAttribute("src") !== li.dataset.pic) img.src = li.dataset.pic;
-    note.textContent = li.dataset.note!;
-    card.classList.add("is-on");
-  };
-  list.addEventListener("pointermove", move);
-  list.addEventListener("pointerdown", move);
-  list.addEventListener("pointerleave", hide);
-  window.addEventListener("scroll", hide, { passive: true });
-  gsap.ticker.add(tick);
-  return () => {
-    list.removeEventListener("pointermove", move);
-    list.removeEventListener("pointerdown", move);
-    list.removeEventListener("pointerleave", hide);
-    window.removeEventListener("scroll", hide);
-    gsap.ticker.remove(tick);
-  };
-}
 
 /** The person: his card on a strap that the visitor can swing and turn over, and his way so far. */
 export function About() {
@@ -73,9 +20,8 @@ export function About() {
     const el = root.current!,
       canvas = el.querySelector<HTMLCanvasElement>(".about-card canvas")!,
       place = el.querySelector<HTMLElement>(".about-me")!,
-      cloth = el.querySelector<HTMLCanvasElement>(".about-cloth canvas")!,
-      noCards = cards(el);
-    if (calm()) return noCards;
+      cloth = el.querySelector<HTMLCanvasElement>(".about-cloth canvas")!;
+    if (calm()) return;
     const ctx = gsap.context(() => {
       // Every word is faint first and gets its full colour when the scroll reaches it, one after the other.
       const light = (words: gsap.TweenTarget, trigger: Element) =>
@@ -94,19 +40,6 @@ export function About() {
       light(first.querySelectorAll("b span"), first);
       el.querySelectorAll<HTMLElement>(".about-text").forEach((p) =>
         light(SplitText.create(p.firstElementChild!, { type: "words", aria: "none" }).words, p),
-      );
-      gsap.utils.toArray<HTMLElement>(".path li").forEach((li) =>
-        gsap.fromTo(
-          li,
-          { rotateX: -78, opacity: 0, "--on": 0 },
-          {
-            rotateX: 0,
-            opacity: 1,
-            "--on": 1,
-            ease: "none",
-            scrollTrigger: { trigger: li, start: "top 96%", end: "top 68%", scrub: 0.4 },
-          },
-        ),
       );
     }, el);
     let off = () => {};
@@ -258,7 +191,6 @@ export function About() {
     ScrollTrigger.refresh();
     return () => {
       off();
-      noCards();
       ctx.revert();
     };
   }, []);
@@ -305,14 +237,7 @@ export function About() {
           </a>
         </div>
         <h3 className="path-head">How I got here</h3>
-        <ol className="path">
-          {path.map((s) => (
-            <li key={s.t} data-pic={s.pic} data-note={s.note} style={{ "--c": s.c } as React.CSSProperties}>
-              <h4>{s.t}</h4>
-              <p>{s.d}</p>
-            </li>
-          ))}
-        </ol>
+        <Path />
       </div>
       <div className="about-card" aria-hidden="true">
         <canvas />
@@ -325,10 +250,6 @@ export function About() {
           alt="Ahsan Ullah standing with a laptop under his arm"
           loading="lazy"
         />
-      </div>
-      <div className="path-card" aria-hidden="true">
-        <img src="/work/lynorm-1.webp" width={1800} height={1125} alt="" loading="lazy" />
-        <b />
       </div>
     </section>
   );

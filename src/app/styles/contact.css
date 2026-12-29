@@ -14,97 +14,54 @@
 .contact > .acts {
   margin-block: 2rem;
 }
-/* The form is a sheet of paper in a room that takes the colour of the visitor. Their site hangs beside it. */
+/* The form is a letter on a desk. The desk takes the colour of the stamp on it. */
 .order {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
+  grid-template-columns: minmax(0, 40fr) minmax(0, 60fr);
+  align-items: start;
+  gap: 0 clamp(1.5rem, 4.5vw, 5rem);
+  min-height: 100svh;
+  padding: clamp(5.4rem, 14vh, 8rem) var(--side) clamp(2.4rem, 7vh, 4.5rem);
   background: var(--room);
   color: var(--on);
+  overflow: clip;
   transition:
-    background-color 0.9s var(--travel),
+    background-color 0.8s var(--travel),
     color 0.5s;
 }
-.order-view {
-  grid-column: 2;
-  grid-row: 1;
-  position: sticky;
-  top: 0;
-  height: 100svh;
-  margin-left: -5vw;
-}
-.order-view canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-.is-deep .order-view canvas {
-  opacity: 0;
-  transition: opacity 0.4s;
-}
-.is-built .order-view canvas {
-  opacity: 1;
-}
-.order-view .order-flat {
-  width: 78%;
-  height: auto;
-  position: absolute;
-  left: 14%;
-  top: 50%;
-  border-radius: 0.9rem;
-  border: 0.5rem solid #171c2b;
-  box-shadow: 0 0.6rem 0 #0a0d16;
-  transform: translateY(-50%) perspective(80rem) rotateY(-12deg);
-}
-.order-main {
-  grid-column: 1;
-  grid-row: 1;
-  position: relative;
-  padding: clamp(6rem, 15vh, 8.5rem) 0 clamp(3rem, 8vh, 5rem) var(--side);
-}
 .order .big {
-  font-size: clamp(2.3rem, 4.6vw, 4.6rem);
-  max-width: 11ch;
-  margin-bottom: clamp(1.4rem, 4vh, 2.4rem);
+  max-width: 7ch;
+  margin-bottom: 0.3em;
+  font-size: clamp(2.6rem, min(5.6vw, 11vh), 5.8rem);
 }
-.order-sheet {
-  position: relative;
-  padding: clamp(1.1rem, 2vw, 1.9rem);
-  border-radius: 1rem 1rem 1rem 0.3rem;
-  background: #fbf7f0;
-  color: var(--ink);
-  box-shadow: 0 0.6rem 0 var(--dark);
-  transition: box-shadow 0.9s var(--travel);
+.order-side > p {
+  max-width: 24em;
+  margin-bottom: clamp(0.9rem, 3vh, 1.7rem);
+  font-weight: 600;
 }
-.order fieldset {
-  border: 0;
-  padding: 0;
+.stamps {
   min-width: 0;
-}
-.order legend,
-.order-sheet > label,
-.order-two > div > label {
-  display: block;
   padding: 0;
-  margin-bottom: 0.45rem;
-  font-weight: 750;
-  font-stretch: 104%;
+  border: 0;
 }
-.order small {
-  font-size: 0.88rem;
-  font-weight: 500;
-  color: #565a6b;
+.stamps legend {
+  padding: 0;
+  margin-bottom: 0.7rem;
+  font-weight: 800;
 }
-.order-keys {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.7rem 0.55rem;
+.stamps > div {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.7rem;
+  max-width: 34rem;
 }
-.order-keys label {
+.pick {
   position: relative;
+  display: block;
   cursor: pointer;
 }
-.order input[type="radio"] {
+.pick input {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -113,82 +70,197 @@
   opacity: 0;
   cursor: inherit;
 }
-.order-keys span {
+.stamp {
   display: block;
-  padding: 0.55rem 0.95rem;
-  border-radius: 0.6rem;
-  background: var(--oat-2);
-  font-weight: 700;
-  line-height: 1.3;
-  box-shadow: 0 0.28rem 0 #b3a895;
-  transition:
-    transform 0.18s,
-    box-shadow 0.18s,
-    background-color 0.3s,
-    color 0.3s;
+  width: 100%;
+  filter: drop-shadow(0 0.16rem 0.12rem rgb(8 8 16 / 0.35));
 }
-.order-keys :checked + span {
-  transform: translateY(0.2rem);
-  background: var(--room);
-  color: var(--on);
-  box-shadow: 0 0.08rem 0 var(--dark);
+.pick .stamp {
+  transition:
+    transform 0.45s cubic-bezier(0.3, 1.7, 0.5, 1),
+    opacity 0.3s;
+}
+.pick:nth-child(3n + 1) .stamp {
+  rotate: -2deg;
+}
+.pick:nth-child(3n) .stamp {
+  rotate: 2.4deg;
+}
+/* The stamp on the letter leaves its place on the sheet. */
+.pick :checked + .stamp {
+  opacity: 0.38;
+  transform: scale(0.9);
+}
+.pick :focus-visible + .stamp {
+  outline: 3px solid var(--on);
+  outline-offset: 3px;
 }
 @media (hover: hover) {
-  .order-keys label:hover input:not(:checked) + span {
-    background: #efe8dc;
-    transform: translateY(-0.12rem);
-    box-shadow: 0 0.4rem 0 #b3a895;
+  .pick:hover input:not(:checked) + .stamp {
+    transform: translateY(-0.5rem) rotate(-5deg) scale(1.09);
   }
 }
 @media (hover: hover) and (pointer: fine) {
-  .order-keys label {
+  .pick {
     cursor: var(--cur-hot);
   }
 }
-.order input:focus-visible + span {
-  outline: 3px solid var(--ink);
-  outline-offset: 3px;
-}
-.order-two {
+.order-main {
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 0 1.2rem;
-  margin: 1.25rem 0 0;
+}
+.order-main > * {
+  grid-area: 1 / 1;
+}
+/* The paper. */
+.letter,
+.letter-gone {
+  position: relative;
+  padding: clamp(1.4rem, 3.2vw, 3.2rem) clamp(1.2rem, 3.4vw, 3.6rem) clamp(1.4rem, 3vw, 2.6rem);
+  background: #fbf3e4;
+  color: var(--ink);
+  border-radius: 0.25rem;
+  box-shadow: 0 1.4rem 2.6rem -1rem var(--dark);
+}
+.letter {
+  rotate: 0.9deg;
+  font-size: clamp(1.15rem, 1.55vw, 1.65rem);
+  font-weight: 650;
+  line-height: 1.35;
+}
+.is-gone .letter {
+  visibility: hidden;
+}
+.letter-stamp {
+  position: absolute;
+  z-index: 2;
+  right: clamp(1rem, 2.4vw, 2.4rem);
+  top: clamp(1rem, 2vw, 2rem);
+  width: clamp(4.6rem, 8.6vw, 8.4rem);
+  transform: rotate(5deg);
+}
+.postmark {
+  display: block;
+  color: #1a2136;
+  opacity: 0.78;
+}
+.letter-stamp .postmark {
+  position: absolute;
+  right: 52%;
+  top: 6%;
+  width: 150%;
+  rotate: -13deg;
+}
+.letter-hello {
+  margin-bottom: 0.7rem;
+  font-size: 1.75em;
+  font-weight: 850;
+  font-stretch: 108%;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+.letter-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.5em;
+}
+/* The first line ends before the stamp. */
+.letter-hello + .letter-line {
+  margin-right: clamp(5rem, 19.5vw, 19rem);
+}
+.letter-line b {
+  position: relative;
+  isolation: isolate;
+  font-weight: 850;
+  color: var(--on);
+  padding: 0 0.32em;
+}
+.letter-line b::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: 0.2em 0.45em 0.25em 0.4em;
+  background: var(--room);
+  animation: ink-over 0.6s var(--travel) backwards;
+}
+@keyframes ink-over {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+.letter-more {
+  display: block;
+  margin-top: 0.7rem;
+}
+.letter input:not([type="radio"]),
+.letter textarea {
+  font-family: var(--hand), cursive;
+  font-size: 1.12em;
+  font-weight: 400;
+  color: #17338f;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  transition: background-color 0.25s;
+}
+.letter input:not([type="radio"]) {
+  flex: 1 1 9em;
+  min-width: 0;
+  height: 1.75em;
+  padding: 0.15em 0.3em 0;
+  border-bottom: 2px solid #6f6653;
+}
+/* Every line of the writing stands on a line of the paper. */
+.letter textarea {
+  --row: 1.72em;
+  display: block;
+  width: 100%;
+  min-height: calc(var(--row) * 3);
+  padding: 0 0.3em;
+  line-height: var(--row);
+  resize: vertical;
+  background: repeating-linear-gradient(transparent 0 calc(var(--row) - 2px), #6f6653 0 var(--row)) local;
+}
+.letter :is(input, textarea):focus-visible {
+  outline: 3px solid var(--room);
+  outline-offset: 3px;
+  background-color: #fffaf0;
+}
+.letter [aria-invalid="true"] {
+  background-color: #f9d9cf !important;
+}
+.order :is(input, textarea) {
+  scroll-margin-top: 6rem;
 }
 .trap {
   position: absolute;
   left: -200vw;
 }
-.order-sheet input:not([type="radio"]),
-.order-sheet textarea {
-  display: block;
-  width: 100%;
-  font: inherit;
-  color: var(--ink);
-  background: #f1ebe2;
-  border: 2px solid #8d8778;
-  border-radius: 0.6rem;
-  padding: 0.7rem 0.9rem;
-  resize: vertical;
-  transition:
-    border-color 0.25s,
-    background-color 0.25s;
-}
-.order-sheet input:not([type="radio"]):focus-visible,
-.order-sheet textarea:focus-visible {
-  outline: 3px solid var(--room);
-  outline-offset: 1px;
-  border-color: var(--dark);
-  background: #fff9ef;
-}
-.order-sheet [aria-invalid="true"] {
-  border-color: #b3261e;
-}
 .error {
-  min-height: 1.6em;
+  min-height: 1.5rem;
   color: #a11f18;
   font-weight: 650;
   font-size: 0.95rem;
+  line-height: 1.5rem;
+}
+/* The name writes itself under the letter. */
+.letter-sign {
+  min-height: 1.5em;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font:
+    400 1.7em/1.5 var(--hand),
+    cursive;
+  color: #17338f;
+  transform: rotate(-2.5deg);
+  transform-origin: 0 100%;
+}
+.letter .acts {
+  margin-top: 0.7rem;
 }
 .order .btn {
   border: 0;
@@ -202,22 +274,145 @@
   --fg2: var(--oat);
   --edge: #59627f;
 }
-.note {
+.order-main > .note {
+  grid-area: 2 / 1;
   min-height: 1.5em;
-  margin-top: 0.8rem;
+  margin-top: 1.2rem;
   font-weight: 650;
 }
+.letter-gone {
+  align-self: center;
+  display: grid;
+  justify-items: start;
+  gap: 1rem;
+  padding-block: clamp(2rem, 8vh, 5rem);
+  rotate: -1.2deg;
+}
+.letter-gone .postmark {
+  width: 11rem;
+  color: var(--room);
+  rotate: -8deg;
+}
+.letter-gone h2 {
+  font-size: clamp(2rem, 4vw, 4rem);
+  overflow-wrap: anywhere;
+}
+.letter-gone h2:focus {
+  outline: none;
+}
+.letter-gone p {
+  font-size: 1.15rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
 .order-ways {
-  margin-top: 1.7rem;
-  max-width: 34rem;
+  grid-column: 1 / -1;
+  max-width: 48rem;
+  margin-top: 0.4rem;
+  font-weight: 600;
   overflow-wrap: anywhere;
 }
 .order-ways a {
-  font-weight: 700;
+  font-weight: 750;
   text-underline-offset: 0.2em;
 }
-.order :is(input, textarea) {
-  scroll-margin-top: 6rem;
+
+/* The letter on its way: see ui/post.ts. */
+.post {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow: hidden;
+  perspective: 1500px;
+  color: var(--ink);
+}
+.post-cover,
+.post-sheet {
+  position: absolute;
+  transform-style: preserve-3d;
+}
+.post-cover > * {
+  position: absolute;
+  inset: 0;
+}
+.post-back,
+.post-front,
+.post-flap,
+.post-face {
+  backface-visibility: hidden;
+  border-radius: 0.4rem;
+}
+.post-back {
+  background: var(--dark);
+}
+.post-front {
+  background: linear-gradient(#e2cfae, #e2cfae) 0 0 / 100% 100%;
+  clip-path: polygon(0 0, 50% 58%, 100% 0, 100% 100%, 0 100%);
+}
+.post-front::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #efdfc3;
+  clip-path: polygon(0 100%, 50% 44%, 100% 100%);
+}
+.post-cover > .post-flap {
+  bottom: 38%;
+  background: #f4e7cf;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  backface-visibility: visible;
+}
+.post-face {
+  background: #f4e7cf;
+}
+.post-face > .stamp {
+  position: absolute;
+  right: 6%;
+  top: 9%;
+  width: 21%;
+}
+.post-mark {
+  position: absolute;
+  right: 17%;
+  top: 14%;
+  width: 42%;
+}
+.post-to {
+  position: absolute;
+  left: 12%;
+  bottom: 13%;
+  display: grid;
+  font:
+    400 1.35rem/1.35 var(--hand),
+    cursive;
+  color: #17338f;
+}
+.post-to b {
+  font-size: 1.35em;
+  font-weight: 400;
+}
+.post-part {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  transform-style: preserve-3d;
+}
+.post-seen,
+.post-blank {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  backface-visibility: hidden;
+}
+.post-seen > .letter {
+  position: absolute;
+  left: 0;
+  rotate: none;
+  box-shadow: none;
+}
+.post-blank {
+  background: #efe2c9;
+  transform: rotateX(180deg);
 }
 .room-orange .pull-tag {
   background: var(--oat);

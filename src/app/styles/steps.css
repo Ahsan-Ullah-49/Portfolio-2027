@@ -511,7 +511,7 @@
 /* The height is known before the script runs, so a refresh in the middle comes back to the same step. */
 @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
   .flow {
-    height: calc((var(--steps) * 0.95 + 3.1) * 100svh);
+    height: calc((var(--steps) * 0.72 + 4.6) * 100svh);
   }
 }
 .is-live .flow-hold {
@@ -575,6 +575,52 @@
 }
 .is-live .flow-stage > .flow-list {
   z-index: 2;
+}
+/* The first visitor of the finished site. */
+.flow-win {
+  display: none;
+}
+.is-live .flow-stage > .flow-win {
+  position: absolute;
+  z-index: 4;
+  bottom: clamp(1.6rem, 6vh, 4rem);
+  left: calc(var(--side) + 13vw);
+  width: min(27rem, 100% - 2 * var(--side));
+  padding: 0.95rem 1.4rem 1rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  border-radius: 1.5rem;
+  background: var(--ink);
+  color: var(--oat);
+  box-shadow: 0 1.4rem 3rem -0.6rem rgb(13 16 25 / 0.55);
+  opacity: 0;
+  transform: translateY(7rem) scale(0.7) rotate(-3deg);
+  transition:
+    transform 0.3s,
+    opacity 0.2s;
+}
+.is-live .flow-stage > .flow-win.is-on {
+  opacity: 1;
+  transform: none;
+  transition:
+    transform 0.75s cubic-bezier(0.3, 1.5, 0.5, 1),
+    opacity 0.15s;
+}
+.flow-win svg {
+  flex: none;
+  width: clamp(3rem, 4.4vw, 4rem);
+  padding: 0.65rem;
+  border-radius: 1rem;
+  background: #25d366;
+  fill: #fff;
+}
+.flow-win b {
+  display: block;
+  font-size: clamp(1.3rem, 1.8vw, 1.7rem);
+  font-weight: 850;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
 }
 .is-live .flow-list {
   grid-column: 2;

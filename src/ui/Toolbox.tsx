@@ -7,7 +7,7 @@ import { calm } from "@/lib/motion";
 import { boxDeep, type Box } from "./boxDeep";
 import { boxFlat } from "./boxFlat";
 import { fitWidth } from "./fit";
-import { hasGraphics, tileSrc } from "./painter";
+import { hasGraphics, tileSmall } from "./painter";
 import { Go } from "./Shell";
 
 /** The tech stack as real things: a heap of icons, a keyboard with a key for each of them, and room to throw them around. */
@@ -48,7 +48,7 @@ export function Toolbox() {
     return () => window.removeEventListener("resize", fit);
   }, [on?.id]);
 
-  const used = tool ? usedIn(tool.id) : [];
+  const used = tool ? usedIn(tool.id).slice(0, 2) : [];
   const pick = (id: string) => {
     setOn({ id, self: false });
     box.current?.choose(id);
@@ -72,7 +72,7 @@ export function Toolbox() {
           <div className="box-say" aria-live={on?.self ? "off" : "polite"}>
             {tool ? (
               <div key={tool.id}>
-                <img src={tileSrc(tool.id)} width={480} height={480} alt="" />
+                <img src={tileSmall(tool.id)} width={208} height={208} alt="" />
                 <h3>{tool.name}</h3>
                 <p>{tools[tool.id].what}</p>
                 <p>

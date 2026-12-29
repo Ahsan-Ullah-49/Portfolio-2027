@@ -16,6 +16,7 @@ import "./styles/steps.css";
 import "./styles/about.css";
 import "./styles/service-page.css";
 import "./styles/robot.css";
+import "./styles/games.css";
 import "./styles/call.css";
 import "./styles/footer.css";
 import "./styles/project-page.css";
