@@ -4,17 +4,16 @@ import { calm } from "@/lib/motion";
 import tiles from "@/data/tiles.json";
 import { shotSrc, work, type Piece } from "@/data/work";
 import { Chain } from "./Chain";
-import { hasGraphics, tileSrc } from "./painter";
+import { hasGraphics, tileSmall } from "./painter";
 import { Button, Go } from "./Shell";
-import { Stops } from "./Stops";
-import { IN, stops, wallDeep } from "./wallDeep";
+import { IN, wallDeep } from "./wallDeep";
 import { TURN, wallFlat } from "./wallFlat";
 
 export const Tools = ({ ids }: { ids: string[] }) => (
   <ul className="tools">
     {ids.map((id) => (
       <li key={id}>
-        <img src={tileSrc(id)} width={480} height={480} alt="" loading="lazy" />
+        <img src={tileSmall(id)} width={208} height={208} alt="" loading="lazy" />
         {tiles.find((t) => t.id === id)!.name}
       </li>
     ))}
@@ -32,22 +31,25 @@ const Said = ({ p }: { p: Piece }) => (
       loading="lazy"
     />
     <div className="wall-info">
-      <h3>
-        <span>{p.name}</span>
-      </h3>
-      <div className="wall-what">
-        <p>{p.line}</p>
+      <div className="wall-name">
+        <p className="wall-kind">{p.kind}</p>
+        <h3>
+          <span>{p.name}</span>
+        </h3>
         <Tools ids={p.tiles} />
       </div>
-      <div className="wall-act">
-        <Button href={`/work/${p.slug}/`} about={p.name}>
-          How I built it
-        </Button>
-        {p.live && (
-          <Button href={p.live} tone="line" about={p.name}>
-            Open the live site
+      <div className="wall-what">
+        <p>{p.line}</p>
+        <div className="wall-act">
+          <Button href={`/work/${p.slug}/`} about={p.name}>
+            See the project
           </Button>
-        )}
+          {p.live && (
+            <Button href={p.live} tone="line" about={p.name}>
+              Open the live site
+            </Button>
+          )}
+        </div>
       </div>
     </div>
   </>
@@ -69,7 +71,6 @@ export function Work() {
       className="wall"
       style={{ "--in": IN, "--turns": (work.length - 1) * TURN } as React.CSSProperties}
     >
-      <Stops at={stops} />
       <div className="wall-stage">
         <canvas className="deep" aria-hidden="true" />
         <div className="ring-head">
@@ -92,13 +93,17 @@ export function Work() {
         </div>
         <div className="wall-texts">
           {work.map((p) => (
-            <article className="wall-text" key={p.slug}>
+            <article className="wall-text" key={p.slug} style={{ "--light": p.light } as React.CSSProperties}>
               <Said p={p} />
             </article>
           ))}
         </div>
-        <div className="wall-bar" aria-hidden="true">
-          <i />
+        <div className="wall-tabs">
+          {work.map((p) => (
+            <button type="button" key={p.slug}>
+              <span>{p.name}</span>
+            </button>
+          ))}
         </div>
       </div>
     </section>

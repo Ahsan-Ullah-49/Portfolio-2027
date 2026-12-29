@@ -23,7 +23,7 @@ export const offers = [
       },
     ],
     tools: ["next", "react", "typescript", "three", "gsap", "tailwind", "node", "postgres"],
-    work: ["lynorm", "school-software", "food-point"],
+    work: ["cheezious-3d", "bus-karo-3d", "school-software"],
     faq: [
       {
         q: "Will the site work on phones?",
@@ -152,7 +152,7 @@ export const offers = [
       },
     ],
     tools: ["figma", "canva", "html", "css", "tailwind"],
-    work: ["lynorm", "food-point", "university-of-sahiwal"],
+    work: ["cheezious-3d", "chaap-shoes-3d", "lynorm"],
     faq: [
       {
         q: "What do I get at the end?",

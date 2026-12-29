@@ -14,6 +14,8 @@ The **content** is not part of that licence. All rights stay with their owners:
 
 The logos of tools and companies in `public/tiles` and `src/data/icons.ts` (React, Figma, Adobe, Google, Meta, TikTok and others) belong to those companies. They are here only to say which tools were used. Nobody of them sponsors or approves this project.
 
+Cheezious 3D is an unofficial hobby project. The name, the logo and the food photos in `public/work/cheezious-*` belong to Cheezious, who did not order or approve it.
+
 ## Before you publish your own version
 
 1. Replace every photo, picture, text and logo from the table with your own.

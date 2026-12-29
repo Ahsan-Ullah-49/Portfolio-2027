@@ -1,5 +1,6 @@
 import { caseLd, ld } from "@/data/seo";
 import { shotSrc, work } from "@/data/work";
+import { CaseScenes, CaseStage } from "./CaseShow";
 import { Footer } from "./Foot";
 import { Button, Go } from "./Shell";
 import { Tools } from "./Work";
@@ -10,77 +11,50 @@ export const caseParams = () => work.map(({ slug }) => ({ slug }));
 export function CasePage({ slug }: { slug: string }) {
   const at = work.findIndex((w) => w.slug === slug),
     p = work[at],
-    next = work[(at + 1) % work.length],
-    [first, ...more] = p.shots;
+    next = work[(at + 1) % work.length];
   return (
-    <main className="case">
+    <main className="case" style={{ "--light": p.light, "--next": next.light } as React.CSSProperties}>
       <script type="application/ld+json" dangerouslySetInnerHTML={ld(...caseLd(p))} />
       <div className="upper">
         <header className="case-top">
           <h1 data-rise>{p.name}</h1>
-          <p className="lead">{p.line}</p>
-          <dl>
-            <div>
-              <dt>What</dt>
-              <dd>{p.kind}</dd>
-            </div>
-            <div>
-              <dt>State</dt>
-              <dd>{p.state}</dd>
-            </div>
-            <div>
-              <dt>Built with</dt>
-              <dd>{p.tools.join(", ")}</dd>
-            </div>
-          </dl>
-          {p.live && <Button href={p.live}>Open the live site</Button>}
+          <div className="case-say">
+            <p className="lead">{p.line}</p>
+            <dl>
+              <div>
+                <dt>What it is</dt>
+                <dd>{p.kind}</dd>
+              </div>
+              <div>
+                <dt>Where it stands</dt>
+                <dd>{p.state}</dd>
+              </div>
+            </dl>
+            {p.live && <Button href={p.live}>Open the live site</Button>}
+          </div>
+          <CaseStage p={p} />
         </header>
-        <figure className="case-shot">
-          <img src={shotSrc(first)} width={1440} height={900} alt={`A screen of ${p.name}`} loading="lazy" />
-        </figure>
-        <div className="case-text">
-          <section>
-            <h2>The need</h2>
-            <p className="lead">{p.need}</p>
-          </section>
-          <section>
+        <section className="case-need">
+          <h2>Why it was needed</h2>
+          <p>{p.need}</p>
+        </section>
+        <CaseScenes p={p} />
+        <section className="case-in">
+          <div>
             <h2>What I built</h2>
             <ul>
               {p.built.map((b) => (
                 <li key={b}>{b}.</li>
               ))}
             </ul>
-            <Tools ids={p.tiles} />
-          </section>
-          <section>
+          </div>
+          <div>
             <h2>Good to know</h2>
-            <p className="lead">{p.proof}</p>
-          </section>
-        </div>
-        <div className={`case-more${p.phone ? " has-phone" : ""}`}>
-          {more.map((s, i) => (
-            <figure className="case-shot" key={s} data-open>
-              <img
-                src={shotSrc(s)}
-                width={1440}
-                height={900}
-                alt={`${p.name}, screen ${i + 2}`}
-                loading="lazy"
-              />
-            </figure>
-          ))}
-          {p.phone && (
-            <figure className="case-shot case-phone" data-open>
-              <img
-                src={shotSrc(p.phone)}
-                width={390}
-                height={844}
-                alt={`${p.name} on a phone`}
-                loading="lazy"
-              />
-            </figure>
-          )}
-        </div>
+            <p>{p.proof}</p>
+            <h2>Built with</h2>
+            <Tools ids={p.tiles} />
+          </div>
+        </section>
         <Go className="next" href={`/work/${next.slug}/`}>
           <span>
             <small>Next project</small>

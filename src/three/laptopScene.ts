@@ -111,7 +111,7 @@ export async function laptopScene(
   const pics: THREE.Texture[] = [];
   for (const n of [
     "/work/lynorm-1.webp",
-    "/work/food-1.webp",
+    "/work/cheezious-1.webp",
     "/work/school-1.webp",
     "/services/ui.webp",
     "/work/lead-1.webp",
@@ -134,7 +134,7 @@ export async function laptopScene(
   }
   const [
     lynorm,
-    food,
+    burger,
     school,
     ui,
     lead,
@@ -154,7 +154,7 @@ export async function laptopScene(
   ] = pics;
   // Every picture is shown in the browser of a Mac: the menu bar lies above it, left and right of the camera.
   const screens: THREE.Texture[] = [];
-  for (const pic of [lynorm, food, lead, school, ui, video, ads]) {
+  for (const pic of [lynorm, burger, lead, school, ui, video, ads]) {
     const c = document.createElement("canvas"),
       g = c.getContext("2d")!,
       img = pic.image as CanvasImageSource & { width: number; height: number },
